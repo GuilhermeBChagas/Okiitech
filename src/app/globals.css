@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fdfcfa;
+  --color-surface-muted: #efece6;
+  --color-border: #e7e2da;
+  --color-ink: #1c1917;
+  --color-ink-hover: #292524;
+  --color-muted: #6b6560;
+  --color-kraft: #b47b44;
+  --color-kraft-deep: #8a5828;
+  --color-kraft-soft: #f5ece1;
+  --color-cta: #15803d;
+  --color-cta-hover: #166534;
+  --color-cad-cut: #ef4444;
+  --color-cad-crease: #3b82f6;
+  --color-cad-engrave: #15803d;
+  --color-status-ok-bg: #dcfce7;
+  --color-status-ok-fg: #166534;
+  --color-status-warn-bg: #fef3c7;
+  --color-status-warn-fg: #92400e;
+  --color-status-err-bg: #fee2e2;
+  --color-status-err-fg: #b91c1c;
+
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/PlayfairDisplay-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("/fonts/BebasNeue-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/Cinzel-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/Caveat-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fonts/GreatVibes-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}

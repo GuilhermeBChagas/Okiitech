@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaixaLab — Embalagens Sob Medida Gravadas a Laser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F5; --surface: #FFFFFF; --ink: #1C1917; --muted: #6B6560;
+      --border: #E7E2DA; --kraft: #B47B44; --kraft-soft: #F5ECE1;
+      --cta: #15803D; --cta-hover: #166534;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; cursor: pointer; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 9px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 1rem; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { background: transparent; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; transition: .15s; }
+    .nav-btn:hover, .nav-btn.active { background: var(--kraft-soft); color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .pill-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .pill-btn:hover { border-color: var(--ink); }
+    .badge { background: var(--cta); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .admin-tag { background: #FEF3C7; color: #92400E; font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-left: 4px; }
+
+    .view { display: none; max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+    .view.active { display: block; }
+
+    .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 44px; margin-bottom: 44px; }
+    .eyebrow { display: inline-block; background: var(--kraft-soft); color: #8A5828; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(1.9rem, 3.3vw, 2.75rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.03em; }
+    .hero p { color: var(--muted); font-size: 1.02rem; line-height: 1.6; margin: 0 0 26px; }
+    .btn-primary { background: var(--cta); color: #fff; border: none; padding: 14px 24px; border-radius: 10px; font-weight: 700; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .15s; }
+    .btn-primary:hover { background: var(--cta-hover); transform: translateY(-1px); }
+    .btn-dark { background: var(--ink); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .hero-visual { background: radial-gradient(circle at 30% 30%, #F5ECE1, #E6D5C1); border-radius: 18px; padding: 28px; text-align: center; position: relative; min-height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .floating-chip { position: absolute; background: #fff; padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+    .section-title { font-size: 1.45rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 44px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: .2s; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(28,25,23,0.07); }
+    .card-thumb { height: 190px; display: grid; place-items: center; position: relative; background: linear-gradient(135deg, #F7F1E8, #EDE1D1); }
+    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .card-tag { font-size: 0.74rem; font-weight: 700; color: var(--kraft); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card h3 { margin: 6px 0 8px; font-size: 1.1rem; }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 14px; }
+    .price-from { font-size: 0.78rem; color: var(--muted); }
+    .price-from strong { display: block; color: var(--ink); font-size: 1.05rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .step-num { width: 30px; height: 30px; border-radius: 8px; background: var(--kraft-soft); color: #8A5828; font-weight: 800; display: grid; place-items: center; margin-bottom: 10px; }
+
+    .studio-grid { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 22px; align-items: start; }
+    .viewer-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; position: sticky; top: 82px; }
+    .viewer-tabs { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #FDFCFA; flex-wrap: wrap; gap: 8px; }
+    .tab-group { display: flex; gap: 6px; background: #EFECE6; padding: 4px; border-radius: 10px; }
+    .tab-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 7px; font-weight: 700; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+    .tab-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .stage { height: 460px; position: relative; background: radial-gradient(circle at center, #F5F1EB, #E5DDD2); }
+    #three-stage { width: 100%; height: 100%; }
+    #ai-stage { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #F5F2ED; text-align: center; }
+    #ai-canvas { max-width: 100%; max-height: 310px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.12); display: none; }
+    .ai-controls { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+    .viewer-foot { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .config-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .cfg-section { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .cfg-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 800; margin: 0 0 10px; }
+    .mat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mat-opt { border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; background: #fff; text-align: left; }
+    .mat-opt.active { border-color: var(--ink); background: #FAF7F2; }
+    .swatch { width: 28px; height: 28px; border-radius: 7px; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
+    .mat-opt strong { display: block; font-size: 0.84rem; }
+    .mat-opt small { font-size: 0.72rem; color: var(--muted); }
+    .dim-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label.field { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.92rem; font-family: inherit; background: #FDFCFA; color: var(--ink); }
+    .status-ok { font-size: 0.78rem; color: #15803D; font-weight: 600; margin-top: 8px; }
+    .status-err { font-size: 0.78rem; color: #DC2626; font-weight: 700; margin-top: 8px; }
+    .qty-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .qty-pill { border: 1.5px solid var(--border); background: #fff; border-radius: 9px; padding: 8px 4px; cursor: pointer; text-align: center; font-weight: 700; font-size: 0.84rem; }
+    .qty-pill small { display: block; font-size: 0.68rem; color: var(--cta); font-weight: 700; }
+    .qty-pill.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .qty-pill.active small { color: #86EFAC; }
+    .price-box { background: #FAF8F5; border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .price-big { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    .price-unit { font-size: 0.82rem; color: var(--muted); }
+
+    .cart-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 24px; align-items: start; }
+    .cart-item { display: flex; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; align-items: center; }
+    .cart-item img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #EFEAE2; }
+    .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .sum-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.92rem; }
+    .sum-total { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; font-weight: 800; font-size: 1.15rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .kpi small { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    .kpi strong { display: block; font-size: 1.5rem; margin-top: 4px; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #FAF8F5; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .st-pill { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .st-paid { background: #DCFCE7; color: #166534; }
+    .st-done { background: #E0E7FF; color: #3730A3; }
+    .btn-sm { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .btn-sm.dxf { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff; padding: 14px 18px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 12px 32px rgba(0,0,0,0.22); display: none; z-index: 99; align-items: center; gap: 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(28,25,23,0.55); display: none; place-items: center; z-index: 100; padding: 20px; }
+    .modal { background: #fff; border-radius: 18px; padding: 28px; max-width: 440px; width: 100%; text-align: center; }
+
+    @media (max-width: 920px) {
+      .hero, .grid-3, .steps, .studio-grid, .cart-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .viewer-card { position: static; }
+      .stage { height: 340px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="showView('home')"><div class="brand-icon">▣</div><span>CaixaLab</span></div>
+      <div class="nav-links">
+        <button class="nav-btn active" data-view="home" onclick="showView('home')">Início</button>
+        <button class="nav-btn" data-view="studio" onclick="showView('studio')">Estúdio 3D</button>
+        <button class="nav-btn" data-view="admin" onclick="showView('admin')">Painel Oficina <span class="admin-tag">ADMIN</span></button>
+      </div>
+      <div class="nav-actions">
+        <button class="pill-btn" id="btnAuth" onclick="toggleLogin()">👤 Entrar</button>
+        <button class="pill-btn" onclick="showView('cart')">🛒 Sacola <span class="badge" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">✨ Corte & Gravação a Laser Sob Medida</span>
+        <h1>Embalagens personalizadas com a sua mensagem — no tamanho exato.</h1>
+        <p>Escolha entre <strong>Papel Kraft, Papelão ou MDF (3mm/6mm)</strong>, defina as medidas em centímetros, escreva sua frase ou marca e visualize em 3D ou foto realista antes de comprar.</p>
+        <button class="btn-primary" onclick="openStudioModel('tampa-kraft')">🎨 Personalizar Minha Caixa →</button>
+      </div>
+      <div class="hero-visual">
+        <span class="floating-chip" style="top:16px;left:16px;">🧊 Prévia 3D em tempo real</span>
+        <span class="floating-chip" style="bottom:16px;right:16px;">⚡ Produção direto no Laser</span>
+        <svg width="240" height="200" viewBox="0 0 240 200" fill="none">
+          <polygon points="120,25 210,65 120,105 30,65" fill="#D4A97A" stroke="#7A4E24" stroke-width="2"/>
+          <polygon points="30,65 120,105 120,175 30,135" fill="#B88652" stroke="#7A4E24" stroke-width="2"/>
+          <polygon points="210,65 120,105 120,175 210,135" fill="#9E6E3E" stroke="#7A4E24" stroke-width="2"/>
+          <text x="120" y="70" text-anchor="middle" fill="#3D220B" font-size="11" font-weight="800" transform="rotate(-24 120 70) skewX(24)">SUA MARCA AQUI</text>
+        </svg>
+        <div style="font-size:0.82rem;color:#6E4B27;font-weight:600;margin-top:6px;">Enviadas desmontadas • Frete econômico p/ todo Brasil</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Escolha um modelo para personalizar</h2>
+    <p class="section-sub">Todos os modelos aceitam medidas livres e gravação a laser da sua frase ou logo.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-thumb"><svg width="130" height="110" viewBox="0 0 130 110"><polygon points="65,12 115,36 65,60 15,36" fill="#C99A6B" stroke="#784C22" stroke-width="1.8"/><polygon points="15,36 65,60 65,98 15,74" fill="#AE7E4E" stroke="#784C22" stroke-width="1.8"/><polygon points="115,36 65,60 65,98 115,74" fill="#95673B" stroke="#784C22" stroke-width="1.8"/></svg></div>
+        <div class="card-body">
+          <span class="card-tag">Kraft 300g / Papelão</span>
+          <h3>Caixa Tampa Articulada</h3>
+          <p>Ideal para doces, cosméticos, kits e e-commerce. Dobras precisas com vinco a laser e tampa de encaixe.</p>
+          <div class="card-footer"><div class="price-from">A partir de <strong>R$ 2,90 / un</strong></div><button class="btn-dark" onclick="openStudioModel('tampa-kraft')">Personalizar →</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#F2EBE1,#E5D7C6);"><svg width="120" height="110" viewBox="0 0 120 110"><polygon points="60,18 102,42 60,66 18,42" fill="#BE8F5F" stroke="#6B441E" stroke-width="1.8"/><polygon points="18,42 60,66 60,100 18,76" fill="#A57748" stroke="#6B441E" stroke-width="1.8"/><polygon points="102,42 60,66 60,100 102,76" fill="#8C5F34" stroke="#6B441E" stroke-width="1.8"/></svg></div>
+        <div class="card-body">
+          <span class="card-tag">Kraft / Papelão Micro</span>
+          <h3>Caixa Presente Cubo</h3>
+          <p>Formato quadrado compacto para velas, canecas, lembrancinhas de casamento e brindes corporativos.</p>
+          <div class="card-footer"><div class="price-from">A partir de <strong>R$ 3,40 / un</strong></div><button class="btn-dark" onclick="openStudioModel('cubo-kraft')">Personalizar →</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#F5EFE6,#DFC9AD);"><svg width="130" height="110" viewBox="0 0 130 110"><polygon points="65,14 116,38 65,62 14,38" fill="#E0C39E" stroke="#5E3A17" stroke-width="2.2"/><polygon points="14,38 65,62 65,98 14,74" fill="#CCA87C" stroke="#5E3A17" stroke-width="2.2"/><polygon points="116,38 65,62 65,98 116,74" fill="#B58E61" stroke="#5E3A17" stroke-width="2.2"/></svg></div>
+        <div class="card-body">
+          <span class="card-tag">MDF 3mm ou 6mm</span>
+          <h3>Caixa Rígida Encaixe Laser</h3>
+          <p>Acabamento premium em MDF com encaixes <em>finger joint</em> e gravação escura em alto contraste.</p>
+          <div class="card-footer"><div class="price-from">A partir de <strong>R$ 9,90 / un</strong></div><button class="btn-dark" onclick="openStudioModel('caixa-mdf')">Personalizar →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Como funciona</h2>
+    <div class="steps">
+      <div class="step-box"><div class="step-num">1</div><strong>Defina as medidas exatas</strong><p style="margin:6px 0 0;color:var(--muted);font-size:0.86rem;">Informe largura, profundidade e altura em centímetros. O sistema calcula o preço e o aproveitamento na hora.</p></div>
+      <div class="step-box"><div class="step-num">2</div><strong>Personalize e veja em 3D / IA</strong><p style="margin:6px 0 0;color:var(--muted);font-size:0.86rem;">Escreva sua mensagem, gire a caixa em 3D gratuitamente ou gere uma foto realista de estúdio com IA.</p></div>
+      <div class="step-box"><div class="step-num">3</div><strong>Corte a laser e entrega</strong><p style="margin:6px 0 0;color:var(--muted);font-size:0.86rem;">Produzimos direto na máquina a laser e enviamos desmontadas para baratear o frete e chegar intactas.</p></div>
+    </div>
+  </section>
+
+  <section id="view-studio" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <button class="nav-btn" style="padding-left:0;" onclick="showView('home')">← Voltar aos modelos</button>
+        <h2 style="margin:2px 0 0;font-size:1.35rem;" id="studioModelTitle">Caixa Tampa Articulada</h2>
+      </div>
+      <span style="font-size:0.82rem;color:var(--muted);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--border);">🔒 O molde técnico DXF é gerado automaticamente na nossa oficina após o pedido</span>
+    </div>
+
+    <div class="studio-grid">
+      <div class="viewer-card">
+        <div class="viewer-tabs">
+          <div class="tab-group">
+            <button class="tab-btn active" id="tab3d" onclick="switchViewerTab('3d')">🧊 Prévia 3D (Grátis)</button>
+            <button class="tab-btn" id="tabAi" onclick="switchViewerTab('ai')">✨ Foto Estúdio (IA)</button>
+          </div>
+          <span style="font-size:0.78rem;color:var(--muted);" id="viewerHint">Arraste para girar 360º</span>
+        </div>
+
+        <div class="stage">
+          <div id="three-stage"></div>
+          <div id="ai-stage">
+            <canvas id="ai-canvas" width="640" height="400"></canvas>
+            <div id="ai-placeholder" style="max-width:360px;">
+              <div style="font-size:2.2rem;margin-bottom:8px;">📸</div>
+              <strong style="font-size:1rem;">Gerar Foto Realista com IA</strong>
+              <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 14px;">Usamos a geometria exata do seu 3D para posicionar sua embalagem em um cenário fotográfico real.</p>
+            </div>
+            <div id="ai-loading" style="display:none;padding:24px;">
+              <div style="font-size:1.5rem;margin-bottom:8px;">⏳</div>
+              <strong>Renderizando cenário com IA...</strong>
+              <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Preservando medidas exatas e texto gravado</div>
+            </div>
+            <div class="ai-controls" id="ai-controls">
+              <select id="aiScene" style="width:auto;padding:8px 12px;font-size:0.84rem;">
+                <option value="wood">🪵 Mesa de Madeira Rústica</option>
+                <option value="studio">💡 Estúdio Minimalista Branco</option>
+                <option value="gift">🎀 Cenário Presente Premium</option>
+              </select>
+              <button class="btn-dark" id="btnGenAi" onclick="generateAiMockup()" style="padding:9px 16px;font-size:0.84rem;">✨ Gerar Foto</button>
+            </div>
+            <div id="aiQuotaText" style="font-size:0.76rem;color:var(--muted);margin-top:10px;font-weight:600;"></div>
+          </div>
+        </div>
+        <div class="viewer-foot"><span id="footDims">Dimensões: 12 × 9 × 6 cm</span><span>📦 Enviada desmontada • Montagem rápida</span></div>
+      </div>
+
+      <div class="config-card">
+        <div class="cfg-section">
+          <div class="cfg-title">1. Material</div>
+          <div class="mat-grid">
+            <button class="mat-opt active" data-mat="kraft" onclick="setMat('kraft')"><span class="swatch" style="background:#B98B5A;"></span><div><strong>Kraft 300g</strong><small>Dobras + vinco laser</small></div></button>
+            <button class="mat-opt" data-mat="papelao" onclick="setMat('papelao')"><span class="swatch" style="background:#9E7549;"></span><div><strong>Papelão Micro</strong><small>Mais estruturado</small></div></button>
+            <button class="mat-opt" data-mat="mdf-cru" onclick="setMat('mdf-cru')"><span class="swatch" style="background:#D8B78E;"></span><div><strong>MDF 3mm Cru</strong><small>Encaixes rígidos</small></div></button>
+            <button class="mat-opt" data-mat="mdf-branco" onclick="setMat('mdf-branco')"><span class="swatch" style="background:#F3F0EA;"></span><div><strong>MDF 3mm Branco</strong><small>Premium liso</small></div></button>
+          </div>
+        </div>
+        <div class="cfg-section">
+          <div class="cfg-title">2. Tamanho Externo (em centímetros)</div>
+          <div class="dim-grid">
+            <div><label class="field">Largura (cm)</label><input type="number" id="inW" value="12" min="5" max="35" step="0.5" oninput="updateStudio()"></div>
+            <div><label class="field">Profund. (cm)</label><input type="number" id="inD" value="9" min="5" max="30" step="0.5" oninput="updateStudio()"></div>
+            <div><label class="field">Altura (cm)</label><input type="number" id="inH" value="6" min="3" max="22" step="0.5" oninput="updateStudio()"></div>
+          </div>
+          <div id="bedStatus" class="status-ok">✅ Compatível com folha 66×96 cm</div>
+        </div>
+        <div class="cfg-section">
+          <div class="cfg-title">3. Mensagem Gravada a Laser</div>
+          <label class="field">Escreva sua frase ou marca</label>
+          <input type="text" id="inText" value="FELIZ ANIVERSÁRIO" maxlength="26" oninput="updateStudio()">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+            <div><label class="field">Estilo da Fonte</label><select id="inFont" onchange="updateStudio()"><option value="sans">Moderna</option><option value="serif">Elegante</option><option value="script">Manuscrita</option></select></div>
+            <div><label class="field">Posição</label><select id="inPos" onchange="updateStudio()"><option value="top">Na Tampa</option><option value="front">Na Frente</option></select></div>
+          </div>
+        </div>
+        <div class="cfg-section" style="border-bottom:none;padding-bottom:4px;margin-bottom:14px;">
+          <div class="cfg-title">4. Quantidade (Desconto Progressivo)</div>
+          <div class="qty-pills">
+            <button class="qty-pill" data-q="10" onclick="setQty(10)">10 un<small>Padrão</small></button>
+            <button class="qty-pill active" data-q="25" onclick="setQty(25)">25 un<small>-12%</small></button>
+            <button class="qty-pill" data-q="50" onclick="setQty(50)">50 un<small>-18%</small></button>
+            <button class="qty-pill" data-q="100" onclick="setQty(100)">100 un<small>-25%</small></button>
+          </div>
+        </div>
+        <div class="price-box">
+          <div><div class="price-unit" id="outUnit">R$ 4,90 / unidade</div><div class="price-big" id="outTotal">R$ 122,50</div></div>
+          <div style="text-align:right;font-size:0.76rem;color:var(--muted);"><strong>Produção: 2 dias úteis</strong><br/>Pix com 5% OFF</div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" id="btnAddCart" onclick="addToCart()">🛒 Adicionar à Sacola</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-cart" class="view">
+    <h2 class="section-title">Sua Sacola</h2>
+    <p class="section-sub">Revise sua personalização antes de finalizar o pedido.</p>
+    <div id="cartEmpty" style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:40px;text-align:center;">
+      <p style="color:var(--muted);margin:0 0 16px;">Sua sacola ainda está vazia.</p>
+      <button class="btn-primary" onclick="showView('studio')">🎨 Personalizar uma Embalagem</button>
+    </div>
+    <div id="cartContent" class="cart-grid" style="display:none;">
+      <div id="cartItems"></div>
+      <div class="summary-card">
+        <h3 style="margin:0 0 14px;">Resumo & Entrega</h3>
+        <label class="field">Calcular Frete (Melhor Envio — Pacote Desmontado)</label>
+        <div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="inCep" value="01310-100"><button class="btn-dark" style="padding:10px 14px;" onclick="calcShipping()">Calcular</button></div>
+        <div id="shipInfo" style="font-size:0.8rem;color:#15803D;font-weight:600;margin-bottom:16px;">📦 PAC Econômico (4 dias úteis): R$ 19,90</div>
+        <label class="field">Forma de Pagamento</label>
+        <select id="inPay" onchange="renderCart()" style="margin-bottom:16px;"><option value="pix">Pix (5% de desconto imediato)</option><option value="card">Cartão de Crédito (até 6x sem juros)</option></select>
+        <div class="sum-row"><span>Subtotal</span><span id="sumSub">R$ 0,00</span></div>
+        <div class="sum-row"><span>Frete (desmontado)</span><span id="sumShip">R$ 19,90</span></div>
+        <div class="sum-row" id="sumDiscRow" style="color:#15803D;"><span>Desconto Pix (5%)</span><span id="sumDisc">- R$ 0,00</span></div>
+        <div class="sum-row sum-total"><span>Total</span><span id="sumTotal">R$ 0,00</span></div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="checkout()">✅ Finalizar Pedido (Simulação)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-admin" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div><h2 class="section-title" style="margin-bottom:4px;">Painel da Oficina (Área Privada)</h2><p class="section-sub" style="margin:0;">Pedidos pagos prontos para baixar em <strong>DXF (mm)</strong> para o SmartCarve.</p></div>
+      <span style="background:#DCFCE7;color:#166534;padding:8px 14px;border-radius:999px;font-weight:700;font-size:0.82rem;">🟢 API IA Ativa • Trava diária R$ 20,00</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><small>Pedidos na Fila de Corte</small><strong id="kpiOrders">2</strong></div>
+      <div class="kpi"><small>Gerações IA Hoje (Custo Est.)</small><strong id="kpiAi">0 fotos (R$ 0,00)</strong></div>
+      <div class="kpi"><small>Faturamento Simulado</small><strong id="kpiRev">R$ 612,50</strong></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Material & Medidas (mm)</th><th>Gravação</th><th>Qtd</th><th>Status</th><th>Produção Laser</th></tr></thead>
+        <tbody id="adminTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"><span id="toastMsg">Adicionado à sacola!</span><button class="btn-sm" onclick="showView('cart')" style="background:#fff;color:#1C1917;">Ver Sacola</button></div>
+  <div class="modal-bg" id="orderModal">
+    <div class="modal">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🎉</div>
+      <h2 style="margin:0 0 8px;">Pedido #<span id="modalOrderId">1044</span> Confirmado!</h2>
+      <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;margin:0 0 20px;">O pagamento simulado foi aprovado e o molde técnico <strong>DXF</strong> já foi disponibilizado no Painel da Oficina.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closeModalAndAdmin()">⚙️ Abrir Painel Oficina</button>
+        <button class="pill-btn" onclick="document.getElementById('orderModal').style.display='none'">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const state = {
+      model: 'Caixa Tampa Articulada', mat: 'kraft', wCm: 12, dCm: 9, hCm: 6,
+      text: 'FELIZ ANIVERSÁRIO', font: 'sans', pos: 'top', qty: 25, unitPrice: 4.9,
+      loggedIn: false, aiCredits: 3, aiUsedTotal: 0, cart: [], shipping: 19.90, nextOrderId: 1044,
+      orders: [
+        { id: 1042, client: 'Mariana Souza', mat: 'kraft', wMm: 120, dMm: 90, hMm: 60, text: 'OBRIGADO PELA PREFERENCIA', qty: 50, total: 215.00, status: 'paid' },
+        { id: 1043, client: 'Café Serra Alta', mat: 'mdf-cru', wMm: 160, dMm: 120, hMm: 80, text: 'CAFE ARTESANAL', qty: 25, total: 397.50, status: 'paid' }
+      ]
+    };
+    const MAT_INFO = {
+      'kraft':      { name: 'Kraft 300g',     hex: '#B98B5A', burn: '#3B200C', m2: 9.5,  speed: 35, isMdf: false },
+      'papelao':    { name: 'Papelão Micro',  hex: '#9E7549', burn: '#2D1707', m2: 14.0, speed: 28, isMdf: false },
+      'mdf-cru':    { name: 'MDF 3mm Cru',    hex: '#D8B78E', burn: '#331A08', m2: 38.0, speed: 14, isMdf: true },
+      'mdf-branco': { name: 'MDF 3mm Branco', hex: '#F3F0EA', burn: '#4A2C12', m2: 46.0, speed: 14, isMdf: true }
+    };
+
+    window.showView = (name) => {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (name === 'studio') setTimeout(() => { resize3D(); updateStudio(); }, 30);
+      if (name === 'cart') renderCart();
+      if (name === 'admin') renderAdmin();
+    };
+    window.openStudioModel = (id) => {
+      if (id === 'tampa-kraft') { state.model = 'Caixa Tampa Articulada'; setMat('kraft', false); setDims(12, 9, 6); }
+      if (id === 'cubo-kraft')  { state.model = 'Caixa Presente Cubo';    setMat('kraft', false); setDims(10, 10, 10); }
+      if (id === 'caixa-mdf')   { state.model = 'Caixa Rígida Encaixe MDF'; setMat('mdf-cru', false); setDims(15, 11, 7); }
+      document.getElementById('studioModelTitle').textContent = state.model;
+      showView('studio');
+    };
+    function setDims(w, d, h) {
+      document.getElementById('inW').value = w;
+      document.getElementById('inD').value = d;
+      document.getElementById('inH').value = h;
+    }
+
+    window.toggleLogin = () => {
+      state.loggedIn = !state.loggedIn;
+      document.getElementById('btnAuth').textContent = state.loggedIn ? '🟢 Ana (Demo)' : '👤 Entrar';
+      updateAiQuotaUI();
+    };
+    function updateAiQuotaUI() {
+      const el = document.getElementById('aiQuotaText'), btn = document.getElementById('btnGenAi');
+      if (!state.loggedIn) { el.innerHTML = '🔒 Faça login rápido (1 clique) para liberar <strong>3 fotos IA gratuitas hoje</strong>.'; btn.textContent = '🔐 Entrar & Gerar Foto'; btn.disabled = false; }
+      else if (state.aiCredits <= 0) { el.innerHTML = '⚠️ Limite diário atingido (0/3). Use o 3D ilimitado ou volte amanhã.'; btn.textContent = 'Limite Atingido'; btn.disabled = true; }
+      else { el.innerHTML = `✨ Créditos IA disponíveis hoje: <strong>${state.aiCredits} de 3</strong>`; btn.textContent = '✨ Gerar Foto Realista'; btn.disabled = false; }
+    }
+
+    const stageEl = document.getElementById('three-stage');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
+    camera.position.set(185, 155, 205);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    stageEl.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dl = new THREE.DirectionalLight(0xfff6eb, 0.95); dl.position.set(160, 260, 190); scene.add(dl);
+    let mesh = null;
+
+    function makeTexture(matKey, text, fontStyle, hasText) {
+      const m = MAT_INFO[matKey], c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d'); ctx.fillStyle = m.hex; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = m.isMdf ? 'rgba(75,40,12,0.55)' : 'rgba(105,65,25,0.22)'; ctx.lineWidth = m.isMdf ? 14 : 5; ctx.strokeRect(0, 0, 512, 512);
+      if (hasText && text.trim()) {
+        ctx.fillStyle = m.burn;
+        ctx.font = ({ sans: '800 40px "Plus Jakarta Sans",sans-serif', serif: '700 44px "Playfair Display",serif', script: '700 58px "Caveat",cursive' })[fontStyle];
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 256, 430);
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+    }
+    function update3D() {
+      if (mesh) scene.remove(mesh);
+      const w = state.wCm * 10, d = state.dCm * 10, h = state.hCm * 10;
+      const plain = new THREE.MeshStandardMaterial({ map: makeTexture(state.mat, '', state.font, false), roughness: 0.85 });
+      const eng = new THREE.MeshStandardMaterial({ map: makeTexture(state.mat, state.text, state.font, true), roughness: 0.85 });
+      mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [plain, plain, state.pos === 'top' ? eng : plain, plain, state.pos === 'front' ? eng : plain, plain]);
+      scene.add(mesh);
+    }
+    function resize3D() { const r = stageEl.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); renderer.setSize(r.width, r.height); } }
+    window.addEventListener('resize', resize3D);
+    (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+
+    window.setMat = (m, ref = true) => { state.mat = m; document.querySelectorAll('.mat-opt').forEach(b => b.classList.toggle('active', b.dataset.mat === m)); if (ref) updateStudio(); };
+    window.setQty = (q) => { state.qty = q; document.querySelectorAll('.qty-pill').forEach(b => b.classList.toggle('active', +b.dataset.q === q)); updateStudio(); };
+    window.updateStudio = () => {
+      state.wCm = Math.max(5, +document.getElementById('inW').value || 10);
+      state.dCm = Math.max(5, +document.getElementById('inD').value || 8);
+      state.hCm = Math.max(3, +document.getElementById('inH').value || 6);
+      state.text = document.getElementById('inText').value || '';
+      state.font = document.getElementById('inFont').value;
+      state.pos = document.getElementById('inPos').value;
+      const m = MAT_INFO[state.mat], wMm = state.wCm * 10, dMm = state.dCm * 10, hMm = state.hCm * 10;
+      const openW = m.isMdf ? (wMm * 2 + 24) : (wMm + 2 * hMm + 20), openH = m.isMdf ? (dMm + 2 * hMm + 24) : (2 * dMm + 2 * hMm + 25);
+      const fits = (openW <= 640 && openH <= 940) || (openH <= 640 && openW <= 940);
+      const stEl = document.getElementById('bedStatus');
+      stEl.className = fits ? 'status-ok' : 'status-err';
+      stEl.textContent = fits ? `✅ Compatível com folha 66×96 cm (molde ~${(openW / 10).toFixed(0)}×${(openH / 10).toFixed(0)} cm)` : '⚠️ Excede área útil da folha (64×94 cm).';
+      document.getElementById('btnAddCart').disabled = !fits;
+      const areaM2 = (openW * openH) / 1e6, perimMm = (openW + openH) * 2.4, laserMin = (perimMm / m.speed + state.text.length * 4) / 60;
+      const disc = state.qty >= 100 ? 0.75 : state.qty >= 50 ? 0.82 : state.qty >= 25 ? 0.88 : 1.0;
+      state.unitPrice = Math.max(m.isMdf ? 8.9 : 2.9, +(((areaM2 * m.m2 * 1.25) + (laserMin * 1.85)) * 2.45 * disc).toFixed(2));
+      document.getElementById('outUnit').textContent = `R$ ${state.unitPrice.toFixed(2).replace('.', ',')} / unidade`;
+      document.getElementById('outTotal').textContent = `R$ ${(state.unitPrice * state.qty).toFixed(2).replace('.', ',')}`;
+      document.getElementById('footDims').textContent = `Dimensões: ${state.wCm} × ${state.dCm} × ${state.hCm} cm • ${m.name}`;
+      update3D(); updateAiQuotaUI();
+    };
+
+    window.switchViewerTab = (tab) => {
+      document.getElementById('tab3d').classList.toggle('active', tab === '3d');
+      document.getElementById('tabAi').classList.toggle('active', tab === 'ai');
+      document.getElementById('three-stage').style.display = tab === '3d' ? 'block' : 'none';
+      document.getElementById('ai-stage').style.display = tab === 'ai' ? 'flex' : 'none';
+      document.getElementById('viewerHint').textContent = tab === '3d' ? 'Arraste para girar 360º' : 'Simulação Mockup IA';
+      if (tab === '3d') resize3D(); else updateAiQuotaUI();
+    };
+    window.generateAiMockup = () => {
+      if (!state.loggedIn) { toggleLogin(); return; }
+      if (state.aiCredits <= 0) return;
+      renderer.render(scene, camera);
+      const snap = renderer.domElement.toDataURL('image/png');
+      document.getElementById('ai-placeholder').style.display = 'none';
+      document.getElementById('ai-canvas').style.display = 'none';
+      document.getElementById('ai-loading').style.display = 'block';
+      document.getElementById('btnGenAi').disabled = true;
+      setTimeout(() => {
+        state.aiCredits--; state.aiUsedTotal++;
+        const cv = document.getElementById('ai-canvas'), ctx = cv.getContext('2d'), sc = document.getElementById('aiScene').value;
+        const grad = ctx.createLinearGradient(0, 0, 0, 400);
+        if (sc === 'wood')   { grad.addColorStop(0, '#E8DFD3'); grad.addColorStop(0.62, '#D8C7B2'); grad.addColorStop(0.63, '#8C6239'); grad.addColorStop(1, '#5E3D1E'); }
+        if (sc === 'studio') { grad.addColorStop(0, '#FFFFFF'); grad.addColorStop(0.66, '#F4F4F5'); grad.addColorStop(0.67, '#E4E4E7'); grad.addColorStop(1, '#D4D4D8'); }
+        if (sc === 'gift')   { grad.addColorStop(0, '#FDF2F8'); grad.addColorStop(0.62, '#F5E1DA'); grad.addColorStop(0.63, '#C7A995'); grad.addColorStop(1, '#9E7B65'); }
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 640, 400);
+        ctx.fillStyle = 'rgba(28,20,12,0.28)'; ctx.beginPath(); ctx.ellipse(320, 315, 165, 28, 0, 0, Math.PI * 2); ctx.fill();
+        const img = new Image();
+        img.onload = () => { const r = img.width / img.height; ctx.drawImage(img, (640 - 320 * r) / 2, 35, 320 * r, 320); document.getElementById('ai-loading').style.display = 'none'; cv.style.display = 'block'; updateAiQuotaUI(); };
+        img.src = snap;
+      }, 900);
+    };
+
+    window.addToCart = () => {
+      renderer.render(scene, camera);
+      state.cart.push({ uid: Date.now(), model: state.model, mat: state.mat, matName: MAT_INFO[state.mat].name, wMm: state.wCm * 10, dMm: state.dCm * 10, hMm: state.hCm * 10, text: state.text, qty: state.qty, unitPrice: state.unitPrice, thumb: renderer.domElement.toDataURL('image/png') });
+      document.getElementById('cartCount').textContent = state.cart.length;
+      const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = `✓ ${state.qty}× ${state.model} adicionadas!`; t.style.display = 'flex';
+      setTimeout(() => t.style.display = 'none', 4000);
+    };
+    window.removeCartItem = (uid) => { state.cart = state.cart.filter(i => i.uid !== uid); document.getElementById('cartCount').textContent = state.cart.length; renderCart(); };
+    window.calcShipping = () => {
+      const cep = document.getElementById('inCep').value.replace(/\D/g, '');
+      state.shipping = cep.startsWith('0') ? 16.90 : 24.90;
+      document.getElementById('shipInfo').textContent = `📦 PAC Econômico (desmontado): R$ ${state.shipping.toFixed(2).replace('.', ',')}`;
+      renderCart();
+    };
+    window.renderCart = () => {
+      const has = state.cart.length > 0;
+      document.getElementById('cartEmpty').style.display = has ? 'none' : 'block';
+      document.getElementById('cartContent').style.display = has ? 'grid' : 'none';
+      if (!has) return;
+      document.getElementById('cartItems').innerHTML = state.cart.map(item => `
+        <div class="cart-item"><img src="${item.thumb}" alt="Mockup" />
+          <div style="flex:1;"><strong>${item.model} — ${item.matName}</strong>
+            <div style="font-size:0.84rem;color:var(--muted);margin:4px 0;">${item.wMm/10}×${item.dMm/10}×${item.hMm/10} cm • "${item.text}"</div>
+            <div style="font-size:0.86rem;font-weight:700;">${item.qty} un. × R$ ${item.unitPrice.toFixed(2).replace('.', ',')} = R$ ${(item.qty * item.unitPrice).toFixed(2).replace('.', ',')}</div>
+          </div><button class="btn-sm" onclick="removeCartItem(${item.uid})">Remover</button>
+        </div>`).join('');
+      const sub = state.cart.reduce((s, i) => s + i.qty * i.unitPrice, 0), isPix = document.getElementById('inPay').value === 'pix', disc = isPix ? sub * 0.05 : 0;
+      document.getElementById('sumSub').textContent = `R$ ${sub.toFixed(2).replace('.', ',')}`;
+      document.getElementById('sumShip').textContent = `R$ ${state.shipping.toFixed(2).replace('.', ',')}`;
+      document.getElementById('sumDiscRow').style.display = isPix ? 'flex' : 'none';
+      document.getElementById('sumDisc').textContent = `- R$ ${disc.toFixed(2).replace('.', ',')}`;
+      document.getElementById('sumTotal').textContent = `R$ ${(sub + state.shipping - disc).toFixed(2).replace('.', ',')}`;
+    };
+    window.checkout = () => {
+      const id = state.nextOrderId++;
+      for (const item of state.cart) state.orders.unshift({ id, client: state.loggedIn ? 'Ana (Demo)' : 'Visitante Demo', mat: item.mat, wMm: item.wMm, dMm: item.dMm, hMm: item.hMm, text: item.text, qty: item.qty, total: item.qty * item.unitPrice, status: 'paid' });
+      state.cart = []; document.getElementById('cartCount').textContent = '0';
+      document.getElementById('modalOrderId').textContent = id; document.getElementById('orderModal').style.display = 'grid';
+    };
+    window.closeModalAndAdmin = () => { document.getElementById('orderModal').style.display = 'none'; showView('admin'); };
+
+    function renderAdmin() {
+      const pending = state.orders.filter(o => o.status === 'paid').length, rev = state.orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById('kpiOrders').textContent = pending;
+      document.getElementById('kpiAi').textContent = `${state.aiUsedTotal} fotos (R$ ${(state.aiUsedTotal * 0.14).toFixed(2).replace('.', ',')})`;
+      document.getElementById('kpiRev').textContent = `R$ ${rev.toFixed(2).replace('.', ',')}`;
+      document.getElementById('adminTbody').innerHTML = state.orders.map((o, idx) => `
+        <tr><td><strong>#${o.id}</strong></td><td>${o.client}</td>
+          <td><strong>${MAT_INFO[o.mat].name}</strong><br/><small>${o.wMm}×${o.dMm}×${o.hMm} mm</small></td>
+          <td>"${o.text || '—'}"</td><td>${o.qty} un.</td>
+          <td><span class="st-pill ${o.status === 'paid' ? 'st-paid' : 'st-done'}">${o.status === 'paid' ? 'Pago • Fila Laser' : '✓ Cortado'}</span></td>
+          <td><button class="btn-sm dxf" onclick="downloadOrderDXF(${idx})">⬇️ Baixar DXF</button>
+              <button class="btn-sm" onclick="toggleOrderDone(${idx})">${o.status === 'paid' ? 'Marcar Cortado' : 'Reabrir'}</button></td>
+        </tr>`).join('');
+    }
+    window.toggleOrderDone = (idx) => { state.orders[idx].status = state.orders[idx].status === 'paid' ? 'done' : 'paid'; renderAdmin(); };
+    window.downloadOrderDXF = (idx) => {
+      const o = state.orders[idx], w = o.wMm, d = o.dMm;
+      const dxf = ['0','SECTION','2','TABLES','0','TABLE','2','LAYER','70','2','0','LAYER','2','CORTE','70','0','62','1','6','CONTINUOUS','0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES',
+        '0','LINE','8','CORTE','62','1','10','0','20','0','30','0','11',w,'21','0','31','0',
+        '0','LINE','8','CORTE','62','1','10',w,'20','0','30','0','11',w,'21',d,'31','0',
+        '0','LINE','8','CORTE','62','1','10',w,'20',d,'30','0','11','0','21',d,'31','0',
+        '0','LINE','8','CORTE','62','1','10','0','20',d,'30','0','11','0','21','0','31','0',
+        '0','ENDSEC','0','EOF'].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dxf], { type: 'application/dxf' }));
+      a.download = `PEDIDO_${o.id}_${w}x${d}x${o.hMm}mm.dxf`; a.click();
+    };
+
+    updateStudio(); renderAdmin();
+  </script>
+</body>
+</html>

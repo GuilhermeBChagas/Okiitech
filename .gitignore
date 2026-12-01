@@ -1,0 +1,21 @@
+# Dependências e build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Ambiente e segredos (nunca versionar)
+.env
+.env*.local
+!.env.example
+
+# Backups de injeção do AI Brain
+.agents.bak-*
+
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
