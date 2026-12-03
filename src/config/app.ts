@@ -63,7 +63,7 @@ export const DEFAULT_MATERIALS: readonly MaterialSpec[] = [
   },
   {
     code: 'papelao',
-    name: 'Papelão Micro-ondulado',
+    name: 'Papelão Micro-ondulado Branco',
     cadType: 'fold',
     thicknessMm: 1.5,
     kerfMm: 0.15,
@@ -76,8 +76,8 @@ export const DEFAULT_MATERIALS: readonly MaterialSpec[] = [
     laserSpeedMmS: 28,
     minUnitPrice: 3.4,
     safeMarginMm: 8,
-    swatchHex: '#9E7549',
-    burnHex: '#2D1707',
+    swatchHex: '#F9F8F6',
+    burnHex: '#2C1D11',
     active: true,
   },
   {
@@ -218,3 +218,91 @@ export function getMaterialByCode(code: string): MaterialSpec | undefined {
 export function getBoxModelBySlug(slug: BoxModelSlug): BoxModelDefinition {
   return BOX_MODELS.find((m) => m.slug === slug) ?? BOX_MODELS[0]!;
 }
+
+const MATERIAL_CUSTOMER_SUBTITLES: Record<string, string> = {
+  kraft: 'Papel firme ecológico • Dobrável',
+  papelao: 'Papelão branco resistente • Dobrável',
+  'mdf-3-cru': 'Madeira 3mm natural • Caixa rígida',
+  'mdf-3-branco': 'Madeira 3mm branca • Caixa rígida',
+  'mdf-6-cru': 'Madeira 6mm natural • Ultra resistente',
+  'mdf-6-branco': 'Madeira 6mm branca • Ultra resistente',
+};
+
+/**
+ * Retorna descrição amigável do material para o comprador final (sem jargão CAD).
+ */
+export function getMaterialCustomerSubtitle(material: MaterialSpec): string {
+  return (
+    MATERIAL_CUSTOMER_SUBTITLES[material.code] ??
+    (material.cadType === 'finger_joint'
+      ? `Madeira ${material.thicknessMm}mm • Caixa rígida`
+      : 'Papel estruturado • Dobrável')
+  );
+}
+
+export interface BoxUseCasePreset {
+  id: string;
+  label: string;
+  useCase: string;
+  modelSlug: BoxModelSlug;
+  materialCode: string;
+  widthCm: number;
+  depthCm: number;
+  heightCm: number;
+}
+
+/**
+ * Presets prontos por uso comum para acelerar a escolha de medidas no Estúdio e na Vitrine.
+ */
+export const BOX_USE_CASE_PRESETS: readonly BoxUseCasePreset[] = [
+  {
+    id: 'vela',
+    label: 'Vela Aromática',
+    useCase: 'Cubo compacto para potes e velas',
+    modelSlug: 'presente-cubo',
+    materialCode: 'kraft',
+    widthCm: 9,
+    depthCm: 9,
+    heightCm: 10,
+  },
+  {
+    id: 'caneca',
+    label: 'Peça & E-commerce',
+    useCase: 'Caixa alongada branca para envio seguro',
+    modelSlug: 'tampa-articulada',
+    materialCode: 'papelao',
+    widthCm: 28,
+    depthCm: 10,
+    heightCm: 4,
+  },
+  {
+    id: 'cafe',
+    label: 'Café & Doces',
+    useCase: 'Abertura frontal ideal para kits gourmet',
+    modelSlug: 'tampa-articulada',
+    materialCode: 'kraft',
+    widthCm: 12,
+    depthCm: 9,
+    heightCm: 6,
+  },
+  {
+    id: 'joias-mdf',
+    label: 'Joias & Relógios',
+    useCase: 'Estojo rígido em MDF branco',
+    modelSlug: 'rigida-mdf',
+    materialCode: 'mdf-3-branco',
+    widthCm: 10,
+    depthCm: 10,
+    heightCm: 5,
+  },
+  {
+    id: 'kit-corporativo',
+    label: 'Kit Corporativo',
+    useCase: 'Brindes e garrafas em MDF 6mm',
+    modelSlug: 'rigida-mdf',
+    materialCode: 'mdf-6-cru',
+    widthCm: 22,
+    depthCm: 18,
+    heightCm: 8,
+  },
+];

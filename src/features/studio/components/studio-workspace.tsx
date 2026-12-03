@@ -1,16 +1,18 @@
 'use client';
 
+import { Package, Ruler, ShieldCheck, ShoppingBag, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs } from '@/components/ui/tabs';
-import { getBoxModelBySlug, type PricingSettings } from '@/config/app';
+import { BOX_MODELS, getBoxModelBySlug, type PricingSettings } from '@/config/app';
 import { useLocalCart } from '@/features/storefront/hooks/use-local-cart';
-import type { StoredCartLayer } from '@/features/storefront/lib/local-cart';
-import type { BoxModelSlug, MaterialSpec, SheetConfig } from '@/lib/cad/types';
+import { calculatePixPrice, type StoredCartLayer } from '@/features/storefront/lib/local-cart';
+import type { BoxModelSlug, FaceKey, MaterialSpec, SheetConfig } from '@/lib/cad/types';
 import { useStudio } from '../hooks/use-studio';
+import type { StudioInitialPreset } from '../lib/studio-presets';
 import { cleanLogoWithAi } from '../services/studio-ai-service';
 import { downloadStudioDxf } from '../services/studio-dxf-service';
 import type { CameraFocusKey, StudioViewerTab } from '../types';
@@ -18,17 +20,20 @@ import { AiStudioPanel } from './ai-studio-panel';
 import { BoxViewer3D, type BoxViewer3DHandle } from './box-viewer-3d';
 import { StudioConfigurator } from './studio-configurator';
 
-const CAMERA_SHORTCUTS: readonly { key: CameraFocusKey; label: string }[] = [
+const CAMERA_SHORTCUTS: readonly { key: CameraFocusKey; label: string; face?: FaceKey }[] = [
   { key: 'iso', label: 'Iso 3D' },
-  { key: 'top', label: 'Tampa' },
-  { key: 'front', label: 'Frente' },
-  { key: 'back', label: 'Trás' },
-  { key: 'right', label: 'Lat. Dir' },
-  { key: 'left', label: 'Lat. Esq' },
+  { key: 'top', label: 'Tampa', face: 'top' },
+  { key: 'front', label: 'Frente', face: 'front' },
+  { key: 'back', label: 'Trás', face: 'back' },
+  { key: 'right', label: 'Lat. Dir', face: 'right' },
+  { key: 'left', label: 'Lat. Esq', face: 'left' },
 ];
 
 export interface StudioWorkspaceProps {
   initialModelSlug: BoxModelSlug;
+  initialPreset?: StudioInitialPreset;
+  editCartItemId?: string | null;
+  pixDiscountPercent?: number;
   hasDxfExportAccess?: boolean;
   materials?: readonly MaterialSpec[];
   sheetConfig?: SheetConfig;
@@ -37,6 +42,9 @@ export interface StudioWorkspaceProps {
 
 export function StudioWorkspace({
   initialModelSlug,
+  initialPreset,
+  editCartItemId = null,
+  pixDiscountPercent = 5,
   hasDxfExportAccess = false,
   materials,
   sheetConfig,
@@ -46,10 +54,13 @@ export function StudioWorkspace({
   const lastPreviewDataUrlRef = useRef<string | null>(null);
   const [isExportingDxf, setIsExportingDxf] = useState(false);
   const [cleaningLogoLayerId, setCleaningLogoLayerId] = useState<string | null>(null);
-  const { addItem } = useLocalCart();
+  const [isScaleRefVisible, setIsScaleRefVisible] = useState(false);
+  const { addItem, openCartDrawer } = useLocalCart();
   const {
     state,
     setState,
+    editingItemId,
+    compatibleMaterials,
     activeMaterial,
     selectedLayer,
     evaluation,
@@ -64,9 +75,16 @@ export function StudioWorkspace({
     arrangeFaceStack,
     getRasterLayerDataUrl,
     applyCleanedRasterImage,
-  } = useStudio(initialModelSlug, { materials, sheetConfig, pricingSettings });
+  } = useStudio(initialModelSlug, {
+    materials,
+    sheetConfig,
+    pricingSettings,
+    initialPreset,
+    editCartItemId,
+  });
 
   const modelDef = getBoxModelBySlug(state.modelSlug);
+  const { pixTotalBrl } = calculatePixPrice(evaluation.quote.totalBrl, pixDiscountPercent);
 
   const handleAddToCart = () => {
     const thumb = viewerRef.current?.captureThumbnail() ?? null;
@@ -109,29 +127,38 @@ export function StudioWorkspace({
       }
     }
 
-    addItem({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      modelSlug: state.modelSlug,
-      modelName: modelDef.name,
-      materialCode: activeMaterial.code,
-      materialName: activeMaterial.name,
-      widthCm: state.widthCm,
-      depthCm: state.depthCm,
-      heightCm: state.heightCm,
-      lidStyle: state.lidStyle,
-      qty: state.qty,
-      unitPriceBrl: evaluation.quote.unitPriceBrl,
-      totalBrl: evaluation.quote.totalBrl,
-      weightKg: evaluation.quote.weightKg,
-      textSummary,
-      hasLogo,
-      customization: {
-        version: 2,
-        layers,
+    addItem(
+      {
+        id: editingItemId ?? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        modelSlug: state.modelSlug,
+        modelName: modelDef.name,
+        materialCode: activeMaterial.code,
+        materialName: activeMaterial.name,
+        widthCm: state.widthCm,
+        depthCm: state.depthCm,
+        heightCm: state.heightCm,
+        lidStyle: state.lidStyle,
+        qty: state.qty,
+        unitPriceBrl: evaluation.quote.unitPriceBrl,
+        totalBrl: evaluation.quote.totalBrl,
+        weightKg: evaluation.quote.weightKg,
+        textSummary,
+        hasLogo,
+        customization: {
+          version: 2,
+          layers,
+        },
+        thumbnailDataUrl: thumb,
       },
-      thumbnailDataUrl: thumb,
-    });
-    toast.success(`${state.qty}× ${modelDef.name} adicionadas à sacola!`);
+      { replaceId: editingItemId ?? undefined },
+    );
+
+    toast.success(
+      editingItemId
+        ? `${modelDef.name} atualizada na sacola!`
+        : `${state.qty}× ${modelDef.name} adicionadas à sacola!`,
+    );
+    openCartDrawer();
   };
 
   const handleExportDxf = async () => {
@@ -160,8 +187,8 @@ export function StudioWorkspace({
       await applyCleanedRasterImage(layerId, res.imageUrl);
       toast.success(
         res.cached
-          ? 'Brasão limpo carregado do cache (0 créditos gastos)!'
-          : `Brasão limpo e re-vetorizado para laser! (${res.remainingCredits} créditos restantes hoje)`,
+          ? 'Brasão limpo carregado (0 créditos gastos)!'
+          : `Brasão limpo e preparado para laser! (${res.remainingCredits} créditos restantes hoje)`,
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Falha ao limpar brasão com IA.');
@@ -179,7 +206,7 @@ export function StudioWorkspace({
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-5 pb-24 sm:px-6 lg:pb-10">
+    <main className="mx-auto max-w-7xl px-4 py-5 pb-28 sm:px-6 lg:pb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
@@ -192,9 +219,32 @@ export function StudioWorkspace({
             {modelDef.name}
           </h1>
         </div>
-        <span className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted">
-          🔒 Molde técnico gerado automaticamente na oficina após o pedido
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1 rounded-full border border-border bg-surface p-1">
+            {BOX_MODELS.map((m) => {
+              const isCurrent = m.slug === state.modelSlug;
+              return (
+                <Link
+                  key={m.slug}
+                  href={`/estudio/${m.slug}`}
+                  className={`inline-flex min-h-8 items-center rounded-full px-3 text-xs font-bold transition-colors ${
+                    isCurrent
+                      ? 'bg-ink text-white'
+                      : 'text-muted hover:bg-kraft-soft hover:text-ink'
+                  }`}
+                >
+                  {m.name.replace('Caixa ', '')}
+                </Link>
+              );
+            })}
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted">
+            <ShieldCheck className="size-3.5 text-cta" />
+            Gravação fiel à prévia 3D • Produção em 2 dias úteis
+          </span>
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.35fr_0.95fr] lg:items-start">
@@ -205,42 +255,83 @@ export function StudioWorkspace({
               value={state.activeViewerTab}
               onChange={handleSwitchViewerTab}
               options={[
-                { value: '3d', label: '🧊 Prévia 3D (Grátis)' },
-                { value: 'ai', label: '✨ Foto Estúdio (IA)' },
+                { value: '3d', label: 'Prévia 3D (Grátis)' },
+                { value: 'ai', label: 'Foto Estúdio (IA)' },
               ]}
             />
-            <span className="text-xs font-medium text-muted">
-              {state.activeViewerTab === '3d'
-                ? 'Arraste para girar 360º'
-                : '3 créditos/dia • Cache SHA-256'}
-            </span>
+            {state.activeViewerTab === '3d' ? (
+              <button
+                type="button"
+                onClick={() => handleSwitchViewerTab('ai')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-kraft-soft px-3 text-xs font-bold text-kraft-deep transition-colors hover:bg-kraft hover:text-white cursor-pointer"
+              >
+                <Sparkles className="size-3.5" />
+                Ver Foto Realista (IA)
+              </button>
+            ) : (
+              <span className="text-xs font-medium text-muted">3 gerações gratuitas por dia</span>
+            )}
           </div>
 
           {state.activeViewerTab === '3d' ? (
-            <div className="relative h-[40dvh] min-h-[260px] max-h-[380px] bg-gradient-to-b from-[#F5F1EB] to-[#E5DDD2] lg:h-[500px] lg:max-h-none">
+            <div className="relative h-[40dvh] min-h-[260px] max-h-[380px] bg-gradient-to-b from-[#F5F1EB] to-[#E5DDD2] lg:h-[calc(100dvh-13.5rem)] lg:min-h-[520px] lg:max-h-[680px]">
               <BoxViewer3D
                 ref={viewerRef}
                 studio={state}
                 material={activeMaterial}
                 activeCamera={state.activeCamera}
+                isScaleRefVisible={isScaleRefVisible}
               />
+
+              {/* Overlay discreto de cotas e comparador de escala */}
+              <div className="pointer-events-none absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full border border-border bg-surface/90 px-3 py-1 text-[11px] font-bold text-ink shadow-xs backdrop-blur-xs">
+                  {state.widthCm} × {state.depthCm} × {state.heightCm} cm
+                </span>
+
+                <button
+                  type="button"
+                  aria-pressed={isScaleRefVisible}
+                  onClick={() => setIsScaleRefVisible((v) => !v)}
+                  className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold shadow-xs backdrop-blur-xs transition-colors cursor-pointer ${
+                    isScaleRefVisible
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-border bg-surface/90 text-ink hover:border-ink'
+                  }`}
+                >
+                  <Ruler className="size-3.5" />
+                  Comparar tamanho
+                </button>
+              </div>
 
               <div className="absolute right-3 bottom-3 left-3 flex justify-center">
                 <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-surface/92 p-1 shadow-sm backdrop-blur-xs">
                   {CAMERA_SHORTCUTS.map((cam) => {
                     const isActive = state.activeCamera === cam.key;
+                    const faceCount = cam.face
+                      ? state.layers.filter((l) => l.face === cam.face).length
+                      : 0;
                     return (
                       <button
                         key={cam.key}
                         type="button"
                         onClick={() => setState((prev) => ({ ...prev, activeCamera: cam.key }))}
-                        className={`min-h-8 shrink-0 rounded-full px-3 text-xs font-bold transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.97] sm:min-h-9 cursor-pointer ${
                           isActive
                             ? 'bg-ink text-white'
                             : 'text-muted hover:bg-kraft-soft hover:text-ink'
                         }`}
                       >
-                        {cam.label}
+                        <span>{cam.label}</span>
+                        {faceCount > 0 ? (
+                          <span
+                            className={`grid size-4 place-items-center rounded-full text-[10px] font-extrabold ${
+                              isActive ? 'bg-white/20 text-white' : 'bg-kraft-soft text-kraft-deep'
+                            }`}
+                          >
+                            {faceCount}
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -248,7 +339,7 @@ export function StudioWorkspace({
               </div>
             </div>
           ) : (
-            <div className="min-h-[260px] bg-surface-subtle lg:min-h-[500px]">
+            <div className="min-h-[260px] bg-surface-subtle lg:min-h-[520px]">
               <AiStudioPanel
                 studio={state}
                 capturePreviewDataUrl={() =>
@@ -266,15 +357,20 @@ export function StudioWorkspace({
               </strong>{' '}
               • {activeMaterial.name}
             </span>
-            <span>📦 Enviada desmontada • Montagem rápida</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Package className="size-3.5 text-kraft" />
+              Enviada desmontada • Montagem rápida sem cola
+            </span>
           </div>
         </Card>
 
-        {/* DIREITA: CONFIGURADOR MULTI-CAMADAS */}
+        {/* DIREITA: CONFIGURADOR EM 3 ETAPAS */}
         <StudioConfigurator
           state={state}
           material={activeMaterial}
-          materials={materials}
+          materials={compatibleMaterials}
+          pixDiscountPercent={pixDiscountPercent}
+          isEditingCartItem={Boolean(editingItemId)}
           selectedLayer={selectedLayer}
           evaluation={evaluation}
           onPatchState={(patch) => setState((prev) => ({ ...prev, ...patch }))}
@@ -299,7 +395,12 @@ export function StudioWorkspace({
       {/* BARRA FIXA MOBILE DE AÇÃO RÁPIDA */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
         <div>
-          <div className="text-[11px] font-semibold text-muted">{state.qty} un. • total</div>
+          <div className="text-[11px] font-semibold text-muted">
+            {state.qty} un. •{' '}
+            <span className="font-bold text-cta">
+              R$ {pixTotalBrl.toFixed(2).replace('.', ',')} Pix
+            </span>
+          </div>
           <div className="text-lg font-extrabold text-ink">
             R$ {evaluation.quote.totalBrl.toFixed(2).replace('.', ',')}
           </div>
@@ -309,7 +410,8 @@ export function StudioWorkspace({
           disabled={!evaluation.fitsSheet || evaluation.quote.isBelowMinQty}
           onClick={handleAddToCart}
         >
-          🛒 Adicionar à Sacola
+          <ShoppingBag className="size-4" />
+          {editingItemId ? 'Atualizar Sacola' : 'Adicionar à Sacola'}
         </Button>
       </div>
     </main>

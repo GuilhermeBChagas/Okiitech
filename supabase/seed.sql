@@ -12,7 +12,7 @@ INSERT INTO public.materials (
 )
 VALUES
   ('kraft', 'Papel Kraft 300g', 'fold', 0.40, 0.150, 'continuous', 3.00, 2.00, 9.50, 0.300, 35.00, 10, 2.90, 8.00, '#B98B5A', '#3B200C', true),
-  ('papelao', 'Papelão Micro-ondulado', 'fold', 1.50, 0.150, 'continuous', 3.00, 2.00, 14.00, 0.480, 28.00, 10, 3.40, 8.00, '#9E7549', '#2D1707', true),
+  ('papelao', 'Papelão Micro-ondulado Branco', 'fold', 1.50, 0.150, 'continuous', 3.00, 2.00, 14.00, 0.480, 28.00, 10, 3.40, 8.00, '#F9F8F6', '#2C1D11', true),
   ('mdf-3-cru', 'MDF 3mm Cru', 'finger_joint', 3.00, 0.150, 'continuous', 3.00, 2.00, 38.00, 2.300, 14.00, 1, 8.90, 10.00, '#D8B78E', '#331A08', true),
   ('mdf-3-branco', 'MDF 3mm Branco', 'finger_joint', 3.00, 0.150, 'continuous', 3.00, 2.00, 46.00, 2.400, 14.00, 1, 9.90, 10.00, '#F3F0EA', '#3D220D', true),
   ('mdf-6-cru', 'MDF 6mm Cru', 'finger_joint', 6.00, 0.150, 'continuous', 3.00, 2.00, 68.00, 4.600, 9.00, 1, 14.90, 14.00, '#C8A377', '#2C1506', true),

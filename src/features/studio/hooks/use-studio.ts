@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   DEFAULT_MATERIALS,
@@ -10,6 +10,7 @@ import {
   getMaterialByCode,
   type PricingSettings,
 } from '@/config/app';
+import { readLocalCart } from '@/features/storefront/lib/local-cart';
 import { evaluateStudioDesign } from '@/lib/cad/client';
 import { parseSvgToNormalizedPaths } from '@/lib/cad/svg-parser';
 import type { BoxModelSlug, FaceKey, MaterialSpec, SheetConfig } from '@/lib/cad/types';
@@ -19,6 +20,7 @@ import {
   getFaceDimensionsMm,
   getSafeZoneBoundsPct,
 } from '../lib/safe-zone';
+import type { StudioInitialPreset } from '../lib/studio-presets';
 import type { StudioLayer, StudioLogoLayer, StudioState, StudioTextLayer } from '../types';
 
 const MAX_LAYERS = 12;
@@ -41,11 +43,13 @@ export interface UseStudioOptions {
   materials?: readonly MaterialSpec[];
   sheetConfig?: SheetConfig;
   pricingSettings?: PricingSettings;
+  initialPreset?: StudioInitialPreset;
+  editCartItemId?: string | null;
 }
 
 /**
  * Hook principal do Estúdio 3D com suporte a múltiplas personalizações simultâneas
- * na mesma face ou em faces diferentes e reposicionamento dentro da Área Segura.
+ * na mesma face ou em faces diferentes, presets e edição de itens da sacola.
  */
 export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOptions = {}) {
   const availableMaterials =
@@ -54,19 +58,27 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
   const pricingSettings = options.pricingSettings ?? DEFAULT_PRICING_SETTINGS;
 
   const initialModel = getBoxModelBySlug(initialModelSlug);
+  const compatibleInitialMaterials = availableMaterials.filter((m) =>
+    initialModel.supportedCadTypes.includes(m.cadType),
+  );
+  const presetMaterial = options.initialPreset?.materialCode
+    ? compatibleInitialMaterials.find((m) => m.code === options.initialPreset?.materialCode)
+    : undefined;
   const initialMat =
-    availableMaterials.find((m) => m.code === initialModel.defaultMaterialCode) ??
-    availableMaterials.find((m) => initialModel.supportedCadTypes.includes(m.cadType)) ??
+    presetMaterial ??
+    compatibleInitialMaterials.find((m) => m.code === initialModel.defaultMaterialCode) ??
+    compatibleInitialMaterials[0] ??
     getMaterialByCode(initialModel.defaultMaterialCode) ??
     availableMaterials[0]!;
   const initialTextId = 'txt-initial-1';
 
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [state, setState] = useState<StudioState>(() => ({
     modelSlug: initialModel.slug,
     materialCode: initialMat.code,
-    widthCm: initialModel.defaultDimensionsCm.width,
-    depthCm: initialModel.defaultDimensionsCm.depth,
-    heightCm: initialModel.defaultDimensionsCm.height,
+    widthCm: options.initialPreset?.widthCm ?? initialModel.defaultDimensionsCm.width,
+    depthCm: options.initialPreset?.depthCm ?? initialModel.defaultDimensionsCm.depth,
+    heightCm: options.initialPreset?.heightCm ?? initialModel.defaultDimensionsCm.height,
     lidStyle: 'flat',
     qty: Math.max(25, initialMat.minQty),
     layers: [
@@ -90,7 +102,71 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     activeViewerTab: '3d',
   }));
 
+  useEffect(() => {
+    const editId = options.editCartItemId;
+    if (!editId) return;
+    const item = readLocalCart().find((entry) => entry.id === editId);
+    if (!item) return;
+
+    const restoredLayers: StudioLayer[] = item.customization.layers.map((layer, idx) => {
+      if (layer.kind === 'text') {
+        return {
+          kind: 'text',
+          id: `txt-edit-${idx}-${Date.now()}`,
+          face: layer.face,
+          text: layer.text,
+          fontId: layer.fontId,
+          style: layer.style ?? 'fill',
+          sizePercent: layer.sizePercent,
+          posXPercent: layer.posXPercent,
+          posYPercent: layer.posYPercent,
+          rotationDeg: layer.rotationDeg,
+        };
+      }
+      const segCount = layer.paths.reduce((acc, poly) => acc + poly.length, 0);
+      return {
+        kind: 'logo',
+        id: `logo-edit-${idx}-${Date.now()}`,
+        face: layer.face,
+        fileName: 'Logo personalizada',
+        sourceType: 'svg',
+        paths: layer.paths,
+        aspect: layer.aspect,
+        segCount,
+        isHighComplexity: segCount > 900,
+        style: layer.style ?? 'line',
+        mode: 'smart',
+        sizePercent: layer.sizePercent,
+        posXPercent: layer.posXPercent,
+        posYPercent: layer.posYPercent,
+        rotationDeg: layer.rotationDeg,
+        threshold: 160,
+        smoothEps: 1.2,
+        invert: false,
+      };
+    });
+
+    setEditingItemId(item.id);
+    setState((prev) => ({
+      ...prev,
+      modelSlug: item.modelSlug,
+      materialCode: item.materialCode,
+      widthCm: item.widthCm,
+      depthCm: item.depthCm,
+      heightCm: item.heightCm,
+      lidStyle: item.lidStyle,
+      qty: item.qty,
+      layers: restoredLayers,
+      selectedLayerId: restoredLayers[0]?.id ?? null,
+    }));
+  }, [options.editCartItemId]);
+
   const rasterImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
+
+  const compatibleMaterials = useMemo(() => {
+    const model = getBoxModelBySlug(state.modelSlug);
+    return availableMaterials.filter((m) => model.supportedCadTypes.includes(m.cadType));
+  }, [availableMaterials, state.modelSlug]);
 
   const activeMaterial = useMemo(
     () =>
@@ -647,6 +723,8 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
   return {
     state,
     setState,
+    editingItemId,
+    compatibleMaterials,
     activeMaterial,
     selectedLayer,
     evaluation,

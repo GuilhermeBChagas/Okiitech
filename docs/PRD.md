@@ -50,7 +50,7 @@ Criar um e-commerce brasileiro especializado na **venda de embalagens físicas s
 | Código | Nome Exibido | Engenharia CAD | Espessura | Kerf | Pedido Mín. | Custo Base/m² | Peso/m² (Frete) | Veloc. Laser Ref. |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `kraft` | Papel Kraft 300g | Dobras + Vinco | 0,4 mm | 0,15 mm | 10 un. | R$ 9,50 | 0,30 kg/m² | 35 mm/s |
-| `papelao` | Papelão Micro-ondulado | Dobras + Vinco | 1,5 mm | 0,15 mm | 10 un. | R$ 14,00 | 0,48 kg/m² | 28 mm/s |
+| `papelao` | Papelão Micro-ondulado Branco | Dobras + Vinco | 1,5 mm | 0,15 mm | 10 un. | R$ 14,00 | 0,48 kg/m² | 28 mm/s |
 | `mdf-3-cru` | MDF 3mm Cru | Finger Joint | 3,0 mm | 0,15 mm | 1 un. | R$ 38,00 | 2,30 kg/m² | 14 mm/s |
 | `mdf-3-branco` | MDF 3mm Branco | Finger Joint | 3,0 mm | 0,15 mm | 1 un. | R$ 46,00 | 2,40 kg/m² | 14 mm/s |
 | `mdf-6-cru` | MDF 6mm Cru | Finger Joint | 6,0 mm | 0,15 mm | 1 un. | R$ 68,00 | 4,60 kg/m² | 9 mm/s |

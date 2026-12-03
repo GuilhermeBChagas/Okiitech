@@ -36,7 +36,8 @@ export function AccountMenu({ user }: AccountMenuProps) {
     );
   }
 
-  const displayName = user.fullName?.trim() || user.email.split('@')[0] || 'Minha Conta';
+  const rawName = user.fullName?.trim() || user.email.split('@')[0] || 'Conta';
+  const firstName = rawName.split(/\s+/)[0] || rawName;
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -60,7 +61,10 @@ export function AccountMenu({ user }: AccountMenuProps) {
         title={`Conectado como ${user.email}`}
       >
         <Package className="size-4 text-kraft" />
-        <span className="hidden md:inline max-w-32 truncate">{displayName}</span>
+        <span className="hidden md:inline">Meus Pedidos</span>
+        <span className="hidden lg:inline max-w-24 truncate font-semibold text-muted">
+          • {firstName}
+        </span>
         <span className="md:hidden sr-only">Meus Pedidos</span>
         <User className="size-4 md:hidden text-muted" />
       </Link>

@@ -1,7 +1,7 @@
 'use client';
 
-import { Image as ImageIcon, Move, Type } from 'lucide-react';
-import { useRef } from 'react';
+import { Image as ImageIcon, Move, Sparkles, Type } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { FaceKey, MaterialSpec } from '@/lib/cad/types';
 import {
   clampPositionToSafeZone,
@@ -35,6 +35,8 @@ const ALIGN_BUTTONS: readonly { preset: QuickAlignPreset; label: string }[] = [
   { preset: 'right', label: 'Dir.' },
 ];
 
+const DRAG_THROTTLE_MS = 40;
+
 export function FacePositionPad({
   face,
   widthCm,
@@ -50,15 +52,31 @@ export function FacePositionPad({
 }: FacePositionPadProps) {
   const padRef = useRef<HTMLDivElement | null>(null);
   const draggingIdRef = useRef<string | null>(null);
+  const lastEmitAtRef = useRef(0);
+  const pendingEmitRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const emitTimerRef = useRef<number | null>(null);
+  const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (emitTimerRef.current !== null) {
+        window.clearTimeout(emitTimerRef.current);
+      }
+    };
+  }, []);
 
   const dims = getFaceDimensionsMm(face, widthCm * 10, depthCm * 10, heightCm * 10);
   const bounds = getSafeZoneBoundsPct(dims.widthMm, dims.heightMm, material.safeMarginMm);
 
-  const updatePointerPosition = (clientX: number, clientY: number, layer: StudioLayer) => {
+  const computePointerCoords = (
+    clientX: number,
+    clientY: number,
+    layer: StudioLayer,
+  ): { x: number; y: number } | null => {
     const pad = padRef.current;
-    if (!pad) return;
+    if (!pad) return null;
     const rect = pad.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    if (rect.width <= 0 || rect.height <= 0) return null;
 
     let rawX = ((clientX - rect.left) / rect.width) * 100;
     let rawY = ((clientY - rect.top) / rect.height) * 100;
@@ -76,13 +94,57 @@ export function FacePositionPad({
         dims.heightMm,
         material.safeMarginMm,
       );
-      onMoveLayer(layer.id, clamped.posXPercent, clamped.posYPercent);
-    } else {
-      onMoveLayer(
-        layer.id,
-        Number(Math.max(4, Math.min(96, rawX)).toFixed(1)),
-        Number(Math.max(4, Math.min(96, rawY)).toFixed(1)),
-      );
+      return { x: clamped.posXPercent, y: clamped.posYPercent };
+    }
+
+    return {
+      x: Number(Math.max(4, Math.min(96, rawX)).toFixed(1)),
+      y: Number(Math.max(4, Math.min(96, rawY)).toFixed(1)),
+    };
+  };
+
+  const scheduleEmit = (id: string, x: number, y: number) => {
+    const now = performance.now();
+    if (now - lastEmitAtRef.current >= DRAG_THROTTLE_MS) {
+      lastEmitAtRef.current = now;
+      pendingEmitRef.current = null;
+      if (emitTimerRef.current !== null) {
+        window.clearTimeout(emitTimerRef.current);
+        emitTimerRef.current = null;
+      }
+      onMoveLayer(id, x, y);
+      return;
+    }
+
+    pendingEmitRef.current = { id, x, y };
+    if (emitTimerRef.current === null) {
+      emitTimerRef.current = window.setTimeout(() => {
+        emitTimerRef.current = null;
+        const pending = pendingEmitRef.current;
+        if (pending) {
+          pendingEmitRef.current = null;
+          lastEmitAtRef.current = performance.now();
+          onMoveLayer(pending.id, pending.x, pending.y);
+        }
+      }, DRAG_THROTTLE_MS);
+    }
+  };
+
+  const finishDrag = (pointerId?: number) => {
+    if (emitTimerRef.current !== null) {
+      window.clearTimeout(emitTimerRef.current);
+      emitTimerRef.current = null;
+    }
+    const pending = pendingEmitRef.current;
+    pendingEmitRef.current = null;
+    if (pending) {
+      lastEmitAtRef.current = performance.now();
+      onMoveLayer(pending.id, pending.x, pending.y);
+    }
+    draggingIdRef.current = null;
+    setDragPreview(null);
+    if (pointerId !== undefined && padRef.current?.hasPointerCapture(pointerId)) {
+      padRef.current.releasePointerCapture(pointerId);
     }
   };
 
@@ -99,8 +161,16 @@ export function FacePositionPad({
   };
 
   const aspectRatio = Math.max(0.45, Math.min(2.8, dims.widthMm / Math.max(1, dims.heightMm)));
-  const isCenteredX = selectedLayer ? Math.abs(selectedLayer.posXPercent - 50) < 0.6 : false;
-  const isCenteredY = selectedLayer ? Math.abs(selectedLayer.posYPercent - 50) < 0.6 : false;
+  const activeSelectedX =
+    selectedLayer && dragPreview?.id === selectedLayer.id
+      ? dragPreview.x
+      : selectedLayer?.posXPercent;
+  const activeSelectedY =
+    selectedLayer && dragPreview?.id === selectedLayer.id
+      ? dragPreview.y
+      : selectedLayer?.posYPercent;
+  const isCenteredX = activeSelectedX !== undefined ? Math.abs(activeSelectedX - 50) < 0.6 : false;
+  const isCenteredY = activeSelectedY !== undefined ? Math.abs(activeSelectedY - 50) < 0.6 : false;
 
   return (
     <div className="space-y-2.5 rounded-2xl border border-border bg-surface-subtle p-3">
@@ -111,7 +181,7 @@ export function FacePositionPad({
           {(dims.heightMm / 10).toFixed(1)} cm)
         </span>
         <span className="font-semibold text-status-ok-fg">
-          Margem segura {material.safeMarginMm} mm
+          Margem segura {(material.safeMarginMm / 10).toFixed(1).replace('.', ',')} cm
         </span>
       </div>
 
@@ -122,16 +192,21 @@ export function FacePositionPad({
             const dragId = draggingIdRef.current;
             if (!dragId) return;
             const target = layersOnFace.find((l) => l.id === dragId);
-            if (target) updatePointerPosition(e.clientX, e.clientY, target);
+            if (!target) return;
+            const coords = computePointerCoords(e.clientX, e.clientY, target);
+            if (!coords) return;
+            setDragPreview({ id: target.id, x: coords.x, y: coords.y });
+            scheduleEmit(target.id, coords.x, coords.y);
           }}
           onPointerUp={(e) => {
             if (draggingIdRef.current) {
-              draggingIdRef.current = null;
-              e.currentTarget.releasePointerCapture(e.pointerId);
+              finishDrag(e.pointerId);
             }
           }}
-          onPointerCancel={() => {
-            draggingIdRef.current = null;
+          onPointerCancel={(e) => {
+            if (draggingIdRef.current) {
+              finishDrag(e.pointerId);
+            }
           }}
           style={{ aspectRatio: String(aspectRatio), backgroundColor: material.swatchHex }}
           className="relative max-h-52 w-full overflow-hidden rounded-xl border-2 border-ink/25 select-none touch-none shadow-inner"
@@ -162,6 +237,9 @@ export function FacePositionPad({
           {/* Itens posicionáveis na face */}
           {layersOnFace.map((layer) => {
             const isSelected = layer.id === selectedLayer?.id;
+            const isDraggingThis = dragPreview?.id === layer.id;
+            const posX = isDraggingThis ? dragPreview.x : layer.posXPercent;
+            const posY = isDraggingThis ? dragPreview.y : layer.posYPercent;
             const previewLabel =
               layer.kind === 'text'
                 ? layer.text.trim().split(/\r?\n/)[0] || 'Texto'
@@ -175,11 +253,12 @@ export function FacePositionPad({
                   e.stopPropagation();
                   onSelectLayer(layer.id);
                   draggingIdRef.current = layer.id;
+                  setDragPreview({ id: layer.id, x: layer.posXPercent, y: layer.posYPercent });
                   padRef.current?.setPointerCapture(e.pointerId);
                 }}
                 style={{
-                  left: `${layer.posXPercent}%`,
-                  top: `${layer.posYPercent}%`,
+                  left: `${posX}%`,
+                  top: `${posY}%`,
                   transform: `translate(-50%, -50%) rotate(${layer.rotationDeg}deg)`,
                 }}
                 className={`absolute max-w-[82%] cursor-grab rounded-lg px-2.5 py-1 text-center text-[11px] font-extrabold shadow-sm transition-shadow active:cursor-grabbing ${
@@ -210,7 +289,7 @@ export function FacePositionPad({
               type="button"
               disabled={!selectedLayer}
               onClick={() => handleQuickAlign(btn.preset)}
-              className="min-h-8 rounded-lg border border-border bg-surface px-2.5 text-[11px] font-bold text-ink transition-colors hover:border-ink disabled:opacity-40 cursor-pointer"
+              className="min-h-11 rounded-lg border border-border bg-surface px-2.5 text-[11px] font-bold text-ink transition-[border-color,transform] duration-150 hover:border-ink active:scale-[0.97] disabled:opacity-40 sm:min-h-9 cursor-pointer"
             >
               {btn.label}
             </button>
@@ -221,9 +300,10 @@ export function FacePositionPad({
           <button
             type="button"
             onClick={() => onArrangeStack(face)}
-            className="min-h-8 rounded-lg bg-kraft-soft px-2.5 text-[11px] font-extrabold text-kraft-deep transition-colors hover:bg-kraft hover:text-white cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-kraft-soft px-2.5 text-[11px] font-extrabold text-kraft-deep transition-[background-color,color,transform] duration-150 hover:bg-kraft hover:text-white active:scale-[0.97] sm:min-h-9 cursor-pointer"
           >
-            ✨ Empilhar Itens
+            <Sparkles className="size-3.5" />
+            Empilhar Itens
           </button>
         ) : null}
       </div>

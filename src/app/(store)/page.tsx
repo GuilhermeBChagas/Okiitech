@@ -1,7 +1,11 @@
 import { BOX_MODELS } from '@/config/app';
 import { HeroSection } from '@/features/storefront/components/hero-section';
 import { HowItWorks } from '@/features/storefront/components/how-it-works';
+import { MaterialComparison } from '@/features/storefront/components/material-comparison';
 import { ModelCard } from '@/features/storefront/components/model-card';
+import { StoreFaq } from '@/features/storefront/components/store-faq';
+import { TrustBar } from '@/features/storefront/components/trust-bar';
+import { UseCasePresets } from '@/features/storefront/components/use-case-presets';
 import { getActiveMaterialsServer } from '@/lib/supabase/catalog-server';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +28,7 @@ export default async function StoreHomePage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <HeroSection />
+      <TrustBar />
 
       <section id="modelos" className="mt-12">
         <h2 className="text-2xl font-extrabold tracking-tight text-ink">
@@ -40,7 +45,10 @@ export default async function StoreHomePage() {
         </div>
       </section>
 
+      <UseCasePresets />
+      <MaterialComparison />
       <HowItWorks />
+      <StoreFaq />
     </main>
   );
 }

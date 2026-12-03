@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Lock, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Download, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -104,11 +104,9 @@ export function AiStudioPanel({ studio, capturePreviewDataUrl }: AiStudioPanelPr
 
         {status ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            {status.providerMode === 'simulator' ? (
+            {process.env.NODE_ENV !== 'production' && status.providerMode === 'simulator' ? (
               <Badge variant="kraft">Simulador Local</Badge>
-            ) : (
-              <Badge variant="ok">Gemini AI</Badge>
-            )}
+            ) : null}
             {status.authenticated ? (
               <Badge variant={status.remainingCredits > 0 ? 'ok' : 'warn'}>
                 {status.remainingCredits}/{status.dailyLimit} créditos hoje
@@ -190,7 +188,17 @@ export function AiStudioPanel({ studio, capturePreviewDataUrl }: AiStudioPanelPr
             <div className="space-y-2.5 rounded-2xl border border-border bg-bg p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={result.cached ? 'ok' : 'kraft'}>
-                  {result.cached ? '⚡ Cache SHA-256 (0 créditos)' : '✨ Gerado agora'}
+                  {result.cached ? (
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle2 className="size-3" />
+                      Foto salva (0 créditos)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">
+                      <Sparkles className="size-3" />
+                      Gerado agora
+                    </span>
+                  )}
                 </Badge>
                 <a
                   href={result.imageUrl}

@@ -34,9 +34,13 @@
 
 ## 3. Layout e Responsividade (Mobile-First)
 - **Estúdio / Bancada CAD:**
-  - Mobile: pilha vertical com visualizador no topo e controles abaixo; alvos de toque `>= 44×44px`.
-  - Desktop (`lg:`): grid `1.32fr 1fr` (aprox. 60% visualizador sticky à esquerda / 40% painel de configuração à direita).
-- **Regra de Visibilidade:** `/admin` nunca aparece no menu público.
+  - Mobile: pilha vertical com visualizador no topo e controles em 3 etapas abaixo; alvos de toque `>= 44×44px` e barra fixa inferior com preço no Pix + CTA.
+  - Desktop (`lg:`): grid `1.35fr 0.95fr` (visualizador sticky à esquerda `lg:h-[calc(100dvh-13.5rem)]` com sombra de contato, cotas e comparador de escala / configurador em 3 etapas à direita com rodapé sticky de preço + Pix + CTA).
+- **Motion e Micro-interações:**
+  - Curvas em `globals.css`: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` e `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`, com suporte a `prefers-reduced-motion`.
+  - Feedback tátil `active:scale-[0.97]` nos botões interativos e `<Toaster position="top-center" offset={76} />` para não cobrir o `CartDrawer`.
+- **Vitrine (Home):** `HeroSection` (com presets rápidos e sem emojis) → `TrustBar` → `#modelos` (`ModelCard` com ilustrações distintas por modelo) → `UseCasePresets` → `MaterialComparison` → `HowItWorks` → `StoreFaq`.
+- **Regra de Visibilidade:** `/admin` nunca aparece no menu público (desktop ou mobile).
 - **Modais Responsivos (`src/components/ui/modal.tsx`):**
   - `DetailModal`: bottom-sheet no mobile (`rounded-t-3xl max-h-[92dvh]`) e centralizado no desktop.
   - `FormModal`: tela cheia no mobile (`h-[100dvh] rounded-none`) e dialog no desktop (`md:rounded-3xl md:max-h-[95vh]`).

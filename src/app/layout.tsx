@@ -21,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="pt-BR" className={jakarta.variable}>
       <body className="min-h-dvh bg-bg text-ink antialiased">
         {children}
-        <Toaster richColors position="bottom-right" />
+        <Toaster richColors position="top-center" offset={76} closeButton />
       </body>
     </html>
   );
