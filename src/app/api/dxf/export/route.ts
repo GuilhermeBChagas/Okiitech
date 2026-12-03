@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { exportBoxToDxf } from '@/lib/cad';
 import { cadRequestSchema } from '@/lib/cad/types';
-import { assertPermission, ForbiddenError, resolveActorFromRequest } from '@/lib/rbac/guard';
+import { assertPermission, ForbiddenError, resolveActorFromServer } from '@/lib/rbac/guard';
+import { getMaterialByCodeServer, getPublicShopConfigServer } from '@/lib/supabase/catalog-server';
 
 /**
  * Rota privada para exportação de arquivo `.DXF` R12 calibrado para o SmartCarve.
@@ -9,7 +10,7 @@ import { assertPermission, ForbiddenError, resolveActorFromRequest } from '@/lib
  */
 export async function POST(request: NextRequest) {
   try {
-    const actor = resolveActorFromRequest(request);
+    const actor = await resolveActorFromServer();
     assertPermission(actor, 'dxf.generate');
 
     const body = await request.json();
@@ -21,7 +22,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { dxfContent, fileName } = exportBoxToDxf(parsed.data, 'CADLAB');
+    const [materialOverride, shopConfig] = await Promise.all([
+      getMaterialByCodeServer(parsed.data.materialCode),
+      getPublicShopConfigServer(),
+    ]);
+
+    const { dxfContent, fileName } = exportBoxToDxf(parsed.data, 'CADLAB', {
+      materialOverride,
+      sheetConfig: shopConfig.sheetConfig,
+    });
 
     return new NextResponse(dxfContent, {
       status: 200,

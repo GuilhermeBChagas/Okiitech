@@ -85,18 +85,30 @@ export function generateBoxCadDesign(
 
   const engrave = [];
 
-  if (input.logoEngraving && input.logoEngraving.paths.length > 0) {
-    const logoFace = modelOut.faces[input.logoEngraving.face];
-    const logoOut = projectLogoToPolylines(input.logoEngraving, logoFace);
-    engrave.push(...logoOut.polylines);
-    issues.push(...logoOut.issues);
+  const allLogos = [
+    ...(input.logoEngravings ?? []),
+    ...(input.logoEngraving ? [input.logoEngraving] : []),
+  ];
+  for (const logoItem of allLogos) {
+    if (logoItem.paths.length > 0) {
+      const logoFace = modelOut.faces[logoItem.face];
+      const logoOut = projectLogoToPolylines(logoItem, logoFace);
+      engrave.push(...logoOut.polylines);
+      issues.push(...logoOut.issues);
+    }
   }
 
-  if (input.textEngraving && input.textEngraving.text.trim().length > 0) {
-    const textFace = modelOut.faces[input.textEngraving.face];
-    const textOut = convertTextToPolylines(input.textEngraving, textFace, sheet.minTextHeightMm);
-    engrave.push(...textOut.polylines);
-    issues.push(...textOut.issues);
+  const allTexts = [
+    ...(input.textEngravings ?? []),
+    ...(input.textEngraving ? [input.textEngraving] : []),
+  ];
+  for (const textItem of allTexts) {
+    if (textItem.text.trim().length > 0) {
+      const textFace = modelOut.faces[textItem.face];
+      const textOut = convertTextToPolylines(textItem, textFace, sheet.minTextHeightMm);
+      engrave.push(...textOut.polylines);
+      issues.push(...textOut.issues);
+    }
   }
 
   const dedupedCrease = deduplicateOpenSegments(modelOut.crease);

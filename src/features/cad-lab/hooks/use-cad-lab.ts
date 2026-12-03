@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { DEFAULT_MATERIALS, getBoxModelBySlug, getMaterialByCode } from '@/config/app';
+import { vectorizeImageElement } from '@/features/studio/lib/raster-vectorizer';
+import { parseSvgToNormalizedPaths } from '@/lib/cad/svg-parser';
 import type { BoxModelSlug } from '@/lib/cad/types';
-import { downloadCadDxf, fetchCadPreview, logoutAdminDevSession } from '../services/cad-lab-api';
+import { downloadCadDxf, fetchCadPreview } from '../services/cad-lab-api';
 import type { CadLabFormState, CadLabPreviewResponse } from '../types';
 
 const INITIAL_STATE: CadLabFormState = {
@@ -26,13 +28,14 @@ const INITIAL_STATE: CadLabFormState = {
   posXPercent: 50,
   posYPercent: 50,
   rotationDeg: 0,
+  logo: null,
 };
 
 /**
  * Hook de estado e sincronização da bancada técnica `/admin/cad-lab`.
  */
-export function useCadLab(initialAuthorized: boolean) {
-  const [isAuthorized, setIsAuthorized] = useState(initialAuthorized);
+export function useCadLab(initialAuthorized = true) {
+  const [isAuthorized] = useState(initialAuthorized);
   const [form, setForm] = useState<CadLabFormState>(INITIAL_STATE);
   const [preview, setPreview] = useState<CadLabPreviewResponse | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
@@ -118,15 +121,67 @@ export function useCadLab(initialAuthorized: boolean) {
     }
   };
 
-  const handleLogout = async () => {
-    await logoutAdminDevSession();
-    setIsAuthorized(false);
-    setPreview(null);
+  const handleUploadLogo = (file: File) => {
+    const isSvg = file.name.toLowerCase().endsWith('.svg') || file.type === 'image/svg+xml';
+    if (isSvg) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const parsed = parseSvgToNormalizedPaths(String(ev.target?.result ?? ''));
+        setForm((p) => ({
+          ...p,
+          logo: {
+            fileName: file.name,
+            paths: parsed.paths,
+            aspect: parsed.aspect,
+            segCount: parsed.segCount,
+            face: p.logo?.face ?? 'front',
+            sizePercent: p.logo?.sizePercent ?? 55,
+            posXPercent: 50,
+            posYPercent: 50,
+            rotationDeg: 0,
+          },
+        }));
+      };
+      reader.readAsText(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const vec = vectorizeImageElement(img, {
+          mode: 'smart',
+          threshold: 160,
+          smoothEps: 1.2,
+          invert: false,
+        });
+        setForm((p) => ({
+          ...p,
+          logo: {
+            fileName: file.name,
+            paths: vec.paths,
+            aspect: vec.aspect,
+            segCount: vec.segCount,
+            face: p.logo?.face ?? 'front',
+            sizePercent: p.logo?.sizePercent ?? 55,
+            posXPercent: 50,
+            posYPercent: 50,
+            rotationDeg: 0,
+          },
+        }));
+      };
+      img.src = String(ev.target?.result ?? '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = () => {
+    setForm((p) => ({ ...p, logo: null }));
   };
 
   return {
     isAuthorized,
-    setIsAuthorized,
     form,
     setForm,
     preview,
@@ -136,6 +191,7 @@ export function useCadLab(initialAuthorized: boolean) {
     handleModelChange,
     handleMaterialChange,
     handleExportDxf,
-    handleLogout,
+    handleUploadLogo,
+    handleRemoveLogo,
   };
 }

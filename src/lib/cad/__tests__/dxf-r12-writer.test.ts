@@ -51,4 +51,61 @@ describe('DXF R12 Writer (SmartCarve compatibility)', () => {
     expect(idxCorte).toBeGreaterThan(idxVinco);
     expect(dxfContent.trimEnd().endsWith('EOF')).toBe(true);
   });
+
+  it('exporta múltiplas personalizações (logo + texto na mesma face + texto extra na frente)', () => {
+    const { dxfContent, design } = exportBoxToDxf(
+      {
+        modelSlug: 'tampa-articulada',
+        materialCode: 'kraft',
+        widthMm: 140,
+        depthMm: 100,
+        heightMm: 70,
+        lidStyle: 'flat',
+        qty: 25,
+        logoEngravings: [
+          {
+            paths: [
+              [
+                [-0.5, -0.5],
+                [0.5, -0.5],
+                [0.5, 0.5],
+                [-0.5, 0.5],
+              ],
+            ],
+            aspect: 1,
+            face: 'top',
+            sizePercent: 30,
+            posXPercent: 50,
+            posYPercent: 35,
+            rotationDeg: 0,
+            isYDown: true,
+          },
+        ],
+        textEngravings: [
+          {
+            text: 'LINHA TAMPA',
+            fontId: 'montserrat',
+            face: 'top',
+            sizePercent: 60,
+            posXPercent: 50,
+            posYPercent: 72,
+            rotationDeg: 0,
+          },
+          {
+            text: 'FRENTE',
+            fontId: 'bebas',
+            face: 'front',
+            sizePercent: 65,
+            posXPercent: 50,
+            posYPercent: 50,
+            rotationDeg: 0,
+          },
+        ],
+      },
+      1099,
+    );
+
+    expect(design.layers.engrave.length).toBeGreaterThan(10);
+    expect(dxfContent).toContain('POLYLINE\r\n8\r\nGRAVACAO\r\n62\r\n3\r\n66\r\n1\r\n70\r\n1');
+  });
 });

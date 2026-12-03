@@ -37,4 +37,8 @@
   - Mobile: pilha vertical com visualizador no topo e controles abaixo; alvos de toque `>= 44×44px`.
   - Desktop (`lg:`): grid `1.32fr 1fr` (aprox. 60% visualizador sticky à esquerda / 40% painel de configuração à direita).
 - **Regra de Visibilidade:** `/admin` nunca aparece no menu público.
+- **Modais Responsivos (`src/components/ui/modal.tsx`):**
+  - `DetailModal`: bottom-sheet no mobile (`rounded-t-3xl max-h-[92dvh]`) e centralizado no desktop.
+  - `FormModal`: tela cheia no mobile (`h-[100dvh] rounded-none`) e dialog no desktop (`md:rounded-3xl md:max-h-[95vh]`).
+- **Painel Administrativo (`AdminShell`):** sidebar fixa no desktop (`lg:w-64`) e navegação horizontal por abas com alvos `>= 44×44px` no mobile.
 - **Unidades:** Sempre exibir **centímetros (cm)** ao cliente final; milímetros (`mm`) no motor CAD e no `/admin`.

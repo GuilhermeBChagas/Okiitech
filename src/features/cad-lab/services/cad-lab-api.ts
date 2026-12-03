@@ -28,29 +28,20 @@ export function formStateToCadRequest(state: CadLabFormState): CadRequestInput {
       posYPercent: state.posYPercent,
       rotationDeg: state.rotationDeg,
     },
+    logoEngraving:
+      state.logo && state.logo.paths.length > 0
+        ? {
+            paths: state.logo.paths,
+            aspect: state.logo.aspect,
+            face: state.logo.face,
+            sizePercent: state.logo.sizePercent,
+            posXPercent: state.logo.posXPercent,
+            posYPercent: state.logo.posYPercent,
+            rotationDeg: state.logo.rotationDeg,
+            isYDown: true,
+          }
+        : undefined,
   };
-}
-
-/**
- * Autentica a sessão administrativa local da Fase 1.
- */
-export async function loginAdminDevSession(secret: string): Promise<void> {
-  const res = await fetch('/api/admin/dev-session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ secret }),
-  });
-  if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(data.error ?? 'Falha na autenticação administrativa.');
-  }
-}
-
-/**
- * Encerra a sessão administrativa local da Fase 1.
- */
-export async function logoutAdminDevSession(): Promise<void> {
-  await fetch('/api/admin/dev-session', { method: 'DELETE' });
 }
 
 /**

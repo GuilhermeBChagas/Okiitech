@@ -6,8 +6,21 @@ import type {
   CreaseMode,
   FaceKey,
   LidStyle,
+  Point2D,
 } from '@/lib/cad/types';
 import type { QuoteResult } from '@/lib/pricing';
+
+export interface CadLabLogoState {
+  fileName: string;
+  paths: Point2D[][];
+  aspect: number;
+  segCount: number;
+  face: FaceKey;
+  sizePercent: number;
+  posXPercent: number;
+  posYPercent: number;
+  rotationDeg: number;
+}
 
 export interface CadLabFormState {
   modelSlug: BoxModelSlug;
@@ -28,6 +41,7 @@ export interface CadLabFormState {
   posXPercent: number;
   posYPercent: number;
   rotationDeg: number;
+  logo: CadLabLogoState | null;
 }
 
 export interface CadLabPreviewResponse {

@@ -1,18 +1,19 @@
-import { cookies } from 'next/headers';
+import { EmptyState } from '@/components/ui/empty-state';
 import { CadLabWorkbench } from '@/features/cad-lab/components/cad-lab-workbench';
-import {
-  ADMIN_DEV_COOKIE_NAME,
-  hasPermission,
-  resolveDevAdminActorFromToken,
-} from '@/lib/rbac/guard';
+import { hasPermission, resolveActorFromServer } from '@/lib/rbac/guard';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCadLabPage() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_DEV_COOKIE_NAME)?.value;
-  const actor = resolveDevAdminActorFromToken(token);
-  const isAuthorized = hasPermission(actor, 'cad.lab');
+  const actor = await resolveActorFromServer();
+  if (!hasPermission(actor, 'cad.lab')) {
+    return (
+      <EmptyState
+        title="403 — Acesso Restrito"
+        description="Você não possui a permissão cad.lab para usar a bancada técnica."
+      />
+    );
+  }
 
-  return <CadLabWorkbench initialAuthorized={isAuthorized} />;
+  return <CadLabWorkbench />;
 }

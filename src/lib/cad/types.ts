@@ -154,18 +154,18 @@ export const textEngravingSchema = z.object({
   fontId: z.string().min(1),
   face: faceKeySchema,
   sizePercent: z.number().min(10).max(200),
-  posXPercent: z.number().min(5).max(95),
-  posYPercent: z.number().min(5).max(95),
+  posXPercent: z.number().min(2).max(98),
+  posYPercent: z.number().min(2).max(98),
   rotationDeg: z.number().min(-180).max(180),
 });
 
 export const logoEngravingSchema = z.object({
-  paths: z.array(z.array(z.tuple([z.number(), z.number()])).min(3)),
+  paths: z.array(z.array(z.tuple([z.number(), z.number()]).readonly()).min(3)),
   aspect: z.number().positive().max(20),
   face: faceKeySchema,
   sizePercent: z.number().min(10).max(95),
-  posXPercent: z.number().min(5).max(95),
-  posYPercent: z.number().min(5).max(95),
+  posXPercent: z.number().min(2).max(98),
+  posYPercent: z.number().min(2).max(98),
   rotationDeg: z.number().min(-180).max(180),
   isYDown: z.boolean().optional(),
 });
@@ -191,6 +191,8 @@ export const cadRequestSchema = z.object({
   calibration: materialCalibrationOverrideSchema,
   textEngraving: textEngravingSchema.optional(),
   logoEngraving: logoEngravingSchema.optional(),
+  textEngravings: z.array(textEngravingSchema).max(12).optional(),
+  logoEngravings: z.array(logoEngravingSchema).max(12).optional(),
 });
 
 export type CadRequestInput = z.infer<typeof cadRequestSchema>;

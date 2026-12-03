@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2, Download, LogOut, RotateCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, RotateCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -10,16 +10,9 @@ import { BOX_MODELS, DEFAULT_MATERIALS } from '@/config/app';
 import { STORE_FONTS } from '@/config/fonts';
 import type { BoxModelSlug, CreaseMode, FaceKey, LidStyle } from '@/lib/cad/types';
 import { useCadLab } from '../hooks/use-cad-lab';
-import { AdminDevGate } from './admin-dev-gate';
 
-export interface CadLabWorkbenchProps {
-  initialAuthorized: boolean;
-}
-
-export function CadLabWorkbench({ initialAuthorized }: CadLabWorkbenchProps) {
+export function CadLabWorkbench() {
   const {
-    isAuthorized,
-    setIsAuthorized,
     form,
     setForm,
     preview,
@@ -29,44 +22,24 @@ export function CadLabWorkbench({ initialAuthorized }: CadLabWorkbenchProps) {
     handleModelChange,
     handleMaterialChange,
     handleExportDxf,
-    handleLogout,
-  } = useCadLab(initialAuthorized);
-
-  if (!isAuthorized) {
-    return <AdminDevGate onSuccess={() => setIsAuthorized(true)} />;
-  }
+    handleUploadLogo,
+    handleRemoveLogo,
+  } = useCadLab(true);
 
   const activeMat =
     DEFAULT_MATERIALS.find((m) => m.code === form.materialCode) ?? DEFAULT_MATERIALS[0]!;
   const isMdf = activeMat.cadType === 'finger_joint';
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
-      <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5 font-extrabold">
-            <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm text-white">
-              ▣
-            </span>
-            <div>
-              <div className="text-sm sm:text-base">CaixaLab — Bancada CAD / DXF R12</div>
-              <div className="text-xs font-medium text-muted">
-                Validação vetorial em milímetros para SmartCarve
-              </div>
-            </div>
-          </div>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">Bancada CAD / DXF R12</h1>
+        <p className="mt-1 text-sm text-muted">
+          Validação vetorial em milímetros para SmartCarve (GRAVACAO, VINCO e CORTE).
+        </p>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <Badge variant="ok">🛡️ RBAC Admin Ativo</Badge>
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              <LogOut className="size-3.5" />
-              Sair
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[1.32fr_1fr] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[1.32fr_1fr] lg:items-start">
         {/* ESQUERDA: VISUALIZADOR SVG DAS CAMADAS DXF */}
         <Card isSticky className="overflow-hidden">
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
@@ -452,6 +425,80 @@ export function CadLabWorkbench({ initialAuthorized }: CadLabWorkbenchProps) {
               </div>
             </section>
 
+            {/* 6. LOGO VETORIAL OPCIONAL */}
+            <section className="space-y-2.5 border-t border-border pt-4">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">
+                6. Logo Vetorial (Opcional no DXF)
+              </h2>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-border bg-surface px-3 text-xs font-bold text-ink hover:border-ink">
+                  📤 Enviar .SVG/.PNG/.JPG
+                  <input
+                    type="file"
+                    accept=".svg,image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleUploadLogo(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {form.logo ? (
+                  <Button variant="outline" size="sm" onClick={handleRemoveLogo}>
+                    Remover Logo
+                  </Button>
+                ) : null}
+              </div>
+
+              {form.logo ? (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label
+                      htmlFor="cadLogoFace"
+                      className="mb-1 block text-xs font-semibold text-muted"
+                    >
+                      Face da Logo ({form.logo.segCount} seg.)
+                    </label>
+                    <Select
+                      id="cadLogoFace"
+                      value={form.logo.face}
+                      onChange={(e) =>
+                        setForm((p) =>
+                          p.logo
+                            ? { ...p, logo: { ...p.logo, face: e.target.value as FaceKey } }
+                            : p,
+                        )
+                      }
+                    >
+                      <option value="top">Tampa (top)</option>
+                      <option value="front">Frente (front)</option>
+                      <option value="back">Trás (back)</option>
+                      <option value="left">Lateral Esq. (left)</option>
+                      <option value="right">Lateral Dir. (right)</option>
+                    </Select>
+                  </div>
+                  <label className="block text-xs font-semibold text-muted">
+                    Tamanho Logo ({form.logo.sizePercent}%)
+                    <input
+                      type="range"
+                      min={15}
+                      max={85}
+                      value={form.logo.sizePercent}
+                      onChange={(e) =>
+                        setForm((p) =>
+                          p.logo
+                            ? { ...p, logo: { ...p.logo, sizePercent: Number(e.target.value) } }
+                            : p,
+                        )
+                      }
+                      className="mt-2 w-full accent-ink"
+                    />
+                  </label>
+                </div>
+              ) : null}
+            </section>
+
             <Button
               variant="primary"
               size="lg"
@@ -465,7 +512,7 @@ export function CadLabWorkbench({ initialAuthorized }: CadLabWorkbenchProps) {
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

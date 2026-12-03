@@ -11,11 +11,12 @@ E-commerce brasileiro de embalagens físicas sob medida cortadas e gravadas a la
   - `npm run test` — `vitest run`
   - `npm run preflight` — `check` + `typecheck` + `test`
   - `npm run build` — build de produção Next.js
+  - `npm run db:start` / `db:stop` / `db:reset` / `db:types` — Supabase local (Docker)
 - **Regras de Domínio:**
   - Cliente final vê e digita sempre em **centímetros (cm)**; motor CAD e `/admin` operam em **milímetros (mm)**.
-  - Arquivos `.DXF` são estritamente privados (nunca expostos na loja pública).
+  - Arquivos `.DXF` são estritamente privados (nunca expostos na loja pública; bucket `dxf-files` privado com URL assinada 60s).
   - O link para `/admin` **nunca** deve aparecer no menu público.
-  - Segredos (`ADMIN_DEV_SECRET`, futuras chaves Supabase/AI/Pagamento) ficam exclusivamente em `.env.local` (server-side).
+  - Segredos (`SUPABASE_SERVICE_ROLE_KEY`, `MELHOR_ENVIO_TOKEN`, `MERCADOPAGO_ACCESS_TOKEN`, `PAYMENT_WEBHOOK_SECRET`, `GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_TOKEN`) ficam exclusivamente em `.env.local` (server-side).
 
 <!-- AI-BRAIN:START -->
 Leia e siga [.agents/AGENTS.md](.agents/AGENTS.md) como superfÃ­cie canÃ´nica de arquitetura, UI/UX, RBAC, SQL, commits e workflows.

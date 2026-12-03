@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { generateBoxCadDesign } from '@/lib/cad';
 import { cadRequestSchema } from '@/lib/cad/types';
 import { calculateQuote } from '@/lib/pricing';
-import { assertPermission, ForbiddenError, resolveActorFromRequest } from '@/lib/rbac/guard';
+import { assertPermission, ForbiddenError, resolveActorFromServer } from '@/lib/rbac/guard';
+import { getMaterialByCodeServer, getPublicShopConfigServer } from '@/lib/supabase/catalog-server';
 
 /**
  * Rota privada para prévia vetorial SVG, métricas CAD e simulação de preço/peso.
@@ -10,7 +11,7 @@ import { assertPermission, ForbiddenError, resolveActorFromRequest } from '@/lib
  */
 export async function POST(request: NextRequest) {
   try {
-    const actor = resolveActorFromRequest(request);
+    const actor = await resolveActorFromServer();
     assertPermission(actor, 'cad.lab');
 
     const body = await request.json();
@@ -22,12 +23,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const design = generateBoxCadDesign(parsed.data);
+    const [materialOverride, shopConfig] = await Promise.all([
+      getMaterialByCodeServer(parsed.data.materialCode),
+      getPublicShopConfigServer(),
+    ]);
+
+    const design = generateBoxCadDesign(parsed.data, {
+      materialOverride,
+      sheetConfig: shopConfig.sheetConfig,
+    });
     const quote = calculateQuote({
       material: design.material,
       boundingBoxMm: design.boundingBox,
       lengthsMm: design.lengthsMm,
       qty: parsed.data.qty,
+      settings: shopConfig.pricingSettings,
     });
 
     return NextResponse.json({
