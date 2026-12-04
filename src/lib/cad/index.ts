@@ -208,3 +208,18 @@ export function exportBoxToDxf(
 
   return { dxfContent, fileName, design };
 }
+
+export {
+  buildSheetGeometry,
+  buildSheetUnifiedDxf,
+  extractNestableParts,
+  type NestablePart,
+  type NestedSheet,
+  type NestMdfMode,
+  type NestPlacement,
+  type NestResult,
+  type NestSheetConfig,
+  type NestSourceItem,
+  type NestUnplaced,
+  nestParts,
+} from './nesting';

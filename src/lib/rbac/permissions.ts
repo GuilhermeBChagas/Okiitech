@@ -9,6 +9,8 @@ export type PermissionKey =
   | 'dxf.generate'
   | 'dxf.download'
   | 'cad.lab'
+  | 'cut_batches.view'
+  | 'cut_batches.manage'
   | 'materials.calibrate'
   | 'settings.manage'
   | 'rbac.manage';
@@ -20,6 +22,8 @@ export const ALL_PERMISSION_KEYS: readonly PermissionKey[] = [
   'dxf.generate',
   'dxf.download',
   'cad.lab',
+  'cut_batches.view',
+  'cut_batches.manage',
   'materials.calibrate',
   'settings.manage',
   'rbac.manage',
@@ -32,6 +36,11 @@ export const PERMISSION_LABELS: Record<PermissionKey, { title: string; module: s
   'dxf.generate': { title: 'Gerar/testar .DXF R12', module: 'CAD / DXF' },
   'dxf.download': { title: 'Baixar .DXF privado de pedidos', module: 'CAD / DXF' },
   'cad.lab': { title: 'Acessar Bancada CAD Lab', module: 'CAD / DXF' },
+  'cut_batches.view': { title: 'Ver planos de corte e histórico de lotes', module: 'Produção' },
+  'cut_batches.manage': {
+    title: 'Criar lotes de corte otimizados e mover pedidos para Em Corte',
+    module: 'Produção',
+  },
   'materials.calibrate': { title: 'Calibrar materiais e kerf', module: 'Oficina' },
   'settings.manage': { title: 'Editar parâmetros globais da máquina', module: 'Oficina' },
   'rbac.manage': { title: 'Gerenciar papéis e permissões', module: 'Segurança' },

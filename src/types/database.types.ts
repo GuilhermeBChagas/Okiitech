@@ -73,6 +73,161 @@ export type Database = {
         };
         Relationships: [];
       };
+      cut_batch_items: {
+        Row: {
+          batch_id: string;
+          created_at: string;
+          id: string;
+          order_id: number;
+          order_item_id: string;
+          qty: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          batch_id: string;
+          created_at?: string;
+          id?: string;
+          order_id: number;
+          order_item_id: string;
+          qty: number;
+        };
+        Update: {
+          batch_id?: string;
+          created_at?: string;
+          id?: string;
+          order_id?: number;
+          order_item_id?: string;
+          qty?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cut_batch_items_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'cut_batches';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'cut_batch_items_order_item_id_fkey';
+            columns: ['order_item_id'];
+            isOneToOne: false;
+            referencedRelation: 'order_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'cut_batch_items_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      cut_batch_sheets: {
+        Row: {
+          batch_id: string;
+          created_at: string;
+          dxf_storage_path: string | null;
+          id: string;
+          parts_count: number;
+          placements_json: NonNullable<Json>;
+          sheet_index: number;
+          utilization_pct: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          batch_id: string;
+          created_at?: string;
+          dxf_storage_path?: string | null;
+          id?: string;
+          parts_count?: number;
+          placements_json?: NonNullable<Json>;
+          sheet_index: number;
+          utilization_pct?: number;
+        };
+        Update: {
+          batch_id?: string;
+          created_at?: string;
+          dxf_storage_path?: string | null;
+          id?: string;
+          parts_count?: number;
+          placements_json?: NonNullable<Json>;
+          sheet_index?: number;
+          utilization_pct?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cut_batch_sheets_batch_id_fkey';
+            columns: ['batch_id'];
+            isOneToOne: false;
+            referencedRelation: 'cut_batches';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      cut_batches: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          gap_mm: number;
+          id: string;
+          margin_mm: number;
+          material_code: string;
+          mdf_mode: string;
+          sheet_height_mm: number;
+          sheet_width_mm: number;
+          sheets_count: number;
+          status: string;
+          total_parts: number;
+          updated_at: string;
+          utilization_pct: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          gap_mm?: number;
+          id?: string;
+          margin_mm?: number;
+          material_code: string;
+          mdf_mode?: string;
+          sheet_height_mm: number;
+          sheet_width_mm: number;
+          sheets_count?: number;
+          status?: string;
+          total_parts?: number;
+          updated_at?: string;
+          utilization_pct?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          gap_mm?: number;
+          id?: string;
+          margin_mm?: number;
+          material_code?: string;
+          mdf_mode?: string;
+          sheet_height_mm?: number;
+          sheet_width_mm?: number;
+          sheets_count?: number;
+          status?: string;
+          total_parts?: number;
+          updated_at?: string;
+          utilization_pct?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cut_batches_material_code_fkey';
+            columns: ['material_code'];
+            isOneToOne: false;
+            referencedRelation: 'materials';
+            referencedColumns: ['code'];
+          },
+        ];
+      };
       materials: {
         Row: {
           active: boolean;

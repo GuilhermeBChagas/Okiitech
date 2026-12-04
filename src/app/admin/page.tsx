@@ -20,6 +20,7 @@ export default async function AdminOrdersPage() {
     <OrderQueuePanel
       canUpdateStatus={hasPermission(actor, 'orders.update_status')}
       canDownloadDxf={hasPermission(actor, 'dxf.download')}
+      canPlanCuts={hasPermission(actor, 'cut_batches.view')}
       isDevMode={process.env.NODE_ENV !== 'production'}
     />
   );

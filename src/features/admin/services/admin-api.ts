@@ -1,5 +1,12 @@
 import type { MaterialSpec } from '@/lib/cad/types';
-import type { AdminOrderRecord, RbacStatePayload, SystemSettingsValues } from '../types';
+import type {
+  AdminOrderRecord,
+  CutBatchDetail,
+  CutBatchPreviewDto,
+  CutBatchRecord,
+  RbacStatePayload,
+  SystemSettingsValues,
+} from '../types';
 
 async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
@@ -113,4 +120,74 @@ export async function updateAdminUserRole(payload: {
     body: JSON.stringify({ action: 'update_user_role', ...payload }),
   });
   return parseJsonOrThrow(res);
+}
+
+export interface CutBatchRequestPayload {
+  orderItemIds: string[];
+  mdfMode: 'by_part' | 'by_box';
+  sheet?: Partial<{ widthMm: number; heightMm: number; marginMm: number; gapMm: number }>;
+}
+
+export async function previewCutBatch(
+  payload: CutBatchRequestPayload,
+): Promise<{ preview: CutBatchPreviewDto }> {
+  const res = await fetch('/api/admin/cut-batches/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function createCutBatchRequest(
+  payload: CutBatchRequestPayload & { moveOrdersToCutting: boolean },
+): Promise<{ batchId: string }> {
+  const res = await fetch('/api/admin/cut-batches', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCutBatches(page: number): Promise<{
+  batches: CutBatchRecord[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+}> {
+  const res = await fetch(`/api/admin/cut-batches?page=${page}`, { cache: 'no-store' });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchCutBatchDetail(id: string): Promise<{ batch: CutBatchDetail }> {
+  const res = await fetch(`/api/admin/cut-batches/${id}`, { cache: 'no-store' });
+  return parseJsonOrThrow(res);
+}
+
+export async function updateCutBatchRequest(
+  id: string,
+  action: 'mark_cutting' | 'mark_done' | 'cancel',
+): Promise<{ ok: true }> {
+  const res = await fetch(`/api/admin/cut-batches/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function requestCutBatchSheetSignedUrl(
+  id: string,
+  sheetIndex: number,
+): Promise<{ signedUrl: string; fileName: string; expiresInSeconds: number }> {
+  const res = await fetch(`/api/admin/cut-batches/${id}/sheets/${sheetIndex}/download`, {
+    cache: 'no-store',
+  });
+  return parseJsonOrThrow(res);
+}
+
+/** URL do `.ZIP` completo do lote (download direto autenticado por cookie). */
+export function getCutBatchZipUrl(id: string): string {
+  return `/api/admin/cut-batches/${id}/zip`;
 }

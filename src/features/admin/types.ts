@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { NestedSheet, NestPlacement } from '@/lib/cad/nesting';
 import {
   boxModelSlugSchema,
   faceKeySchema,
@@ -111,6 +112,71 @@ export const createTestOrderSchema = z.object({
   lidStyle: lidStyleSchema.default('flat'),
   qty: z.number().int().min(1).max(1000).default(25),
 });
+
+export const MAX_CUT_BATCH_ITEMS = 100;
+
+export const cutBatchSheetConfigSchema = z.object({
+  widthMm: z.number().min(100).max(5000),
+  heightMm: z.number().min(100).max(5000),
+  marginMm: z.number().min(0).max(100),
+  gapMm: z.number().min(0).max(50),
+});
+
+export const cutBatchPreviewSchema = z.object({
+  orderItemIds: z.array(z.string().uuid()).min(1).max(MAX_CUT_BATCH_ITEMS),
+  mdfMode: z.enum(['by_part', 'by_box']).default('by_part'),
+  /** Campos omitidos usam o padrão do tipo de material (configurações da máquina). */
+  sheet: cutBatchSheetConfigSchema.partial().optional(),
+});
+
+export const createCutBatchSchema = cutBatchPreviewSchema.extend({
+  moveOrdersToCutting: z.boolean().default(false),
+});
+
+export const updateCutBatchSchema = z.object({
+  action: z.enum(['mark_cutting', 'mark_done', 'cancel']),
+});
+
+export type CutBatchStatus = 'draft' | 'in_cutting' | 'done' | 'canceled';
+
+export interface CutBatchPreviewDto {
+  materialCode: string;
+  materialName: string;
+  cadType: 'fold' | 'finger_joint';
+  mdfMode: 'by_part' | 'by_box';
+  sheet: { widthMm: number; heightMm: number; marginMm: number; gapMm: number };
+  sheets: NestedSheet[];
+  unplaced: { label: string; reason: string }[];
+  totalParts: number;
+  totalUtilizationPct: number;
+  items: { orderItemId: string; orderId: number; label: string; qty: number }[];
+}
+
+export interface CutBatchRecord {
+  id: string;
+  materialCode: string;
+  mdfMode: 'by_part' | 'by_box';
+  sheetWidthMm: number;
+  sheetHeightMm: number;
+  marginMm: number;
+  gapMm: number;
+  status: CutBatchStatus;
+  sheetsCount: number;
+  totalParts: number;
+  utilizationPct: number;
+  createdAt: string;
+}
+
+export interface CutBatchDetail extends CutBatchRecord {
+  items: { orderItemId: string; orderId: number; qty: number }[];
+  sheets: {
+    index: number;
+    utilizationPct: number;
+    partsCount: number;
+    placements: NestPlacement[];
+    hasDxf: boolean;
+  }[];
+}
 
 export interface AdminOrderItem {
   id: string;

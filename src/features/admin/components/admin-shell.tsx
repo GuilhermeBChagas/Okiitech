@@ -1,6 +1,15 @@
 'use client';
 
-import { ClipboardList, Cpu, Layers, LogOut, Settings, ShieldCheck, Store } from 'lucide-react';
+import {
+  ClipboardList,
+  Cpu,
+  Layers,
+  LayoutGrid,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  Store,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -23,6 +32,12 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     label: 'Fila de Corte',
     permission: 'orders.view',
     icon: <ClipboardList className="size-4" />,
+  },
+  {
+    href: '/admin/planos-corte',
+    label: 'Planos de Corte',
+    permission: 'cut_batches.view',
+    icon: <LayoutGrid className="size-4" />,
   },
   {
     href: '/admin/materiais',

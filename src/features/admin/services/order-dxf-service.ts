@@ -13,6 +13,60 @@ const DXF_BUCKET = 'dxf-files';
 const SIGNED_URL_EXPIRY_SECONDS = 60;
 
 /**
+ * Converte o `customization_json` salvo no item do pedido em gravações de texto e logo
+ * (suporta o formato v2 com camadas e o formato legado de texto único).
+ */
+export function parseOrderItemEngravings(customizationJson: unknown): {
+  textEngravings: TextEngravingInput[];
+  logoEngravings: LogoEngravingInput[];
+} {
+  const textEngravings: TextEngravingInput[] = [];
+  const logoEngravings: LogoEngravingInput[] = [];
+
+  const parsedCust = orderItemCustomizationSchema.safeParse(customizationJson);
+  if (parsedCust.success) {
+    if ('version' in parsedCust.data && parsedCust.data.version === 2) {
+      for (const layer of parsedCust.data.layers) {
+        if (layer.kind === 'text') {
+          textEngravings.push({
+            text: layer.text,
+            fontId: layer.fontId,
+            face: layer.face,
+            sizePercent: layer.sizePercent,
+            posXPercent: layer.posXPercent,
+            posYPercent: layer.posYPercent,
+            rotationDeg: layer.rotationDeg,
+          });
+        } else {
+          logoEngravings.push({
+            paths: layer.paths,
+            aspect: layer.aspect,
+            face: layer.face,
+            sizePercent: layer.sizePercent,
+            posXPercent: layer.posXPercent,
+            posYPercent: layer.posYPercent,
+            rotationDeg: layer.rotationDeg,
+            isYDown: layer.isYDown,
+          });
+        }
+      }
+    } else if ('text' in parsedCust.data && parsedCust.data.text) {
+      textEngravings.push({
+        text: parsedCust.data.text,
+        fontId: parsedCust.data.fontId ?? 'montserrat',
+        face: parsedCust.data.face ?? 'top',
+        sizePercent: parsedCust.data.sizePercent ?? 85,
+        posXPercent: parsedCust.data.posXPercent ?? 50,
+        posYPercent: parsedCust.data.posYPercent ?? 50,
+        rotationDeg: parsedCust.data.rotationDeg ?? 0,
+      });
+    }
+  }
+
+  return { textEngravings, logoEngravings };
+}
+
+/**
  * Gera o `.DXF` R12 de um item e realiza upload no bucket privado `dxf-files`
  * (reutilizado tanto pelo webhook de pagamento quanto pelo painel `/admin`).
  */
@@ -61,48 +115,7 @@ export async function ensureOrderItemDxfUploaded(
     throw new Error(`Material "${item.material_code}" não encontrado.`);
   }
 
-  const textEngravings: TextEngravingInput[] = [];
-  const logoEngravings: LogoEngravingInput[] = [];
-
-  const parsedCust = orderItemCustomizationSchema.safeParse(item.customization_json);
-  if (parsedCust.success) {
-    if ('version' in parsedCust.data && parsedCust.data.version === 2) {
-      for (const layer of parsedCust.data.layers) {
-        if (layer.kind === 'text') {
-          textEngravings.push({
-            text: layer.text,
-            fontId: layer.fontId,
-            face: layer.face,
-            sizePercent: layer.sizePercent,
-            posXPercent: layer.posXPercent,
-            posYPercent: layer.posYPercent,
-            rotationDeg: layer.rotationDeg,
-          });
-        } else {
-          logoEngravings.push({
-            paths: layer.paths,
-            aspect: layer.aspect,
-            face: layer.face,
-            sizePercent: layer.sizePercent,
-            posXPercent: layer.posXPercent,
-            posYPercent: layer.posYPercent,
-            rotationDeg: layer.rotationDeg,
-            isYDown: layer.isYDown,
-          });
-        }
-      }
-    } else if ('text' in parsedCust.data && parsedCust.data.text) {
-      textEngravings.push({
-        text: parsedCust.data.text,
-        fontId: parsedCust.data.fontId ?? 'montserrat',
-        face: parsedCust.data.face ?? 'top',
-        sizePercent: parsedCust.data.sizePercent ?? 85,
-        posXPercent: parsedCust.data.posXPercent ?? 50,
-        posYPercent: parsedCust.data.posYPercent ?? 50,
-        rotationDeg: parsedCust.data.rotationDeg ?? 0,
-      });
-    }
-  }
+  const { textEngravings, logoEngravings } = parseOrderItemEngravings(item.customization_json);
 
   const { dxfContent } = exportBoxToDxf(
     {

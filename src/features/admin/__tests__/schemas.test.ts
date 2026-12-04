@@ -1,11 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createCutBatchSchema,
+  cutBatchPreviewSchema,
   materialUpdateSchema,
   orderItemCustomizationSchema,
   orderStatusUpdateSchema,
   rbacCreateRoleSchema,
   systemSettingsUpdateSchema,
+  updateCutBatchSchema,
 } from '../types';
+
+describe('Lotes de corte (nesting) — schemas Zod', () => {
+  const uuid = '3f6c2a56-1c1a-4d27-9a0e-8c9d6b2f5a11';
+
+  it('aplica padrões (by_part, sem chapa customizada) e aceita chapa parcial', () => {
+    const parsed = cutBatchPreviewSchema.safeParse({ orderItemIds: [uuid] });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.mdfMode).toBe('by_part');
+      expect(parsed.data.sheet).toBeUndefined();
+    }
+
+    const partial = cutBatchPreviewSchema.safeParse({
+      orderItemIds: [uuid],
+      mdfMode: 'by_box',
+      sheet: { widthMm: 600 },
+    });
+    expect(partial.success).toBe(true);
+  });
+
+  it('rejeita ids inválidos, lista vazia e chapa fora dos limites', () => {
+    expect(cutBatchPreviewSchema.safeParse({ orderItemIds: [] }).success).toBe(false);
+    expect(cutBatchPreviewSchema.safeParse({ orderItemIds: ['abc'] }).success).toBe(false);
+    expect(
+      cutBatchPreviewSchema.safeParse({ orderItemIds: [uuid], sheet: { widthMm: 10 } }).success,
+    ).toBe(false);
+  });
+
+  it('cria lote com moveOrdersToCutting=false por padrão e valida ações de status', () => {
+    const created = createCutBatchSchema.parse({ orderItemIds: [uuid] });
+    expect(created.moveOrdersToCutting).toBe(false);
+    expect(updateCutBatchSchema.safeParse({ action: 'mark_done' }).success).toBe(true);
+    expect(updateCutBatchSchema.safeParse({ action: 'delete' }).success).toBe(false);
+  });
+});
 
 describe('Admin Zod Schemas (Fase 3)', () => {
   it('valida atualização de calibração de material', () => {

@@ -1,6 +1,15 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Download, Eye, Plus, RefreshCw } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  LayoutGrid,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +33,7 @@ import type { AdminOrderRecord } from '../types';
 export interface OrderQueuePanelProps {
   canUpdateStatus: boolean;
   canDownloadDxf: boolean;
+  canPlanCuts: boolean;
   isDevMode: boolean;
 }
 
@@ -39,6 +49,7 @@ const STATUS_FILTER_OPTIONS = [
 export function OrderQueuePanel({
   canUpdateStatus,
   canDownloadDxf,
+  canPlanCuts,
   isDevMode,
 }: OrderQueuePanelProps) {
   const [orders, setOrders] = useState<AdminOrderRecord[]>([]);
@@ -53,6 +64,38 @@ export function OrderQueuePanel({
   const [isSaving, setIsSaving] = useState(false);
   const [downloadingItemId, setDownloadingItemId] = useState<string | null>(null);
   const [isCreatingTest, setIsCreatingTest] = useState(false);
+  const [cutSelection, setCutSelection] = useState<
+    Record<number, { materialCode: string; itemIds: string[] }>
+  >({});
+
+  const selectedOrderEntries = Object.values(cutSelection);
+  const lockedMaterial = selectedOrderEntries[0]?.materialCode ?? null;
+  const selectedItemIds = selectedOrderEntries.flatMap((entry) => entry.itemIds);
+
+  const toggleCutSelection = (order: AdminOrderRecord) => {
+    if (cutSelection[order.id]) {
+      setCutSelection((prev) => {
+        const next = { ...prev };
+        delete next[order.id];
+        return next;
+      });
+      return;
+    }
+    const materials = new Set(order.items.map((item) => item.materialCode));
+    if (materials.size !== 1) {
+      toast.warning('O pedido possui mais de um material; selecione-o no planejador de corte.');
+      return;
+    }
+    const materialCode = order.items[0]!.materialCode;
+    if (lockedMaterial && lockedMaterial !== materialCode) {
+      toast.warning('Selecione pedidos de um único material por lote de corte.');
+      return;
+    }
+    setCutSelection((prev) => ({
+      ...prev,
+      [order.id]: { materialCode, itemIds: order.items.map((item) => item.id) },
+    }));
+  };
 
   const loadOrders = useCallback(async () => {
     setIsLoading(true);
@@ -175,8 +218,17 @@ export function OrderQueuePanel({
               options={STATUS_FILTER_OPTIONS}
             />
           </div>
-          <div className="text-xs font-semibold text-muted">
-            {totalCount} pedido(s) encontrado(s)
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted">
+            <span>{totalCount} pedido(s) encontrado(s)</span>
+            {canPlanCuts && selectedItemIds.length > 0 ? (
+              <Link
+                href={`/admin/planos-corte?itens=${selectedItemIds.slice(0, 100).join(',')}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-xs font-bold text-white hover:bg-ink-hover"
+              >
+                <LayoutGrid className="size-4" />
+                Otimizar Chapas ({selectedOrderEntries.length})
+              </Link>
+            ) : null}
           </div>
         </CardContent>
       </Card>
@@ -199,6 +251,15 @@ export function OrderQueuePanel({
             return (
               <Card key={order.id}>
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
+                  {canPlanCuts && order.status === 'paid' ? (
+                    <input
+                      type="checkbox"
+                      aria-label={`Selecionar pedido #${order.id} para otimizar chapas`}
+                      className="size-5 shrink-0 cursor-pointer accent-ink"
+                      checked={Boolean(cutSelection[order.id])}
+                      onChange={() => toggleCutSelection(order)}
+                    />
+                  ) : null}
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-base font-extrabold text-ink">Pedido #{order.id}</span>

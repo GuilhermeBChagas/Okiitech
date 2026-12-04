@@ -136,7 +136,11 @@ Duas funcionalidades opcionais disparadas exclusivamente por ação explícita d
   - `customer`: acessa loja pública e `/meus-pedidos` (status + código de rastreio).
   - `operator`: acessa fila de corte no `/admin`, baixa o `.DXF`, gera etiqueta de frete e atualiza status (`paid` → `cutting` → `shipped`).
   - `admin`: acesso total (faturamento, gestão de preços/custos/kerf/espessura/vinco dos materiais, catálogo de fontes, teto diário de IA e monitor de gastos).
-- **Fluxo de Produção na Oficina:** Botão **`⬇️ Baixar DXF`** gera URL assinada temporária (expira em 60 segundos) baixando **1 unidade perfeita** — multiplicada pelo operador via ferramenta *Array/Matriz* no SmartCarve (sem necessidade de *nesting* automático no MVP).
+- **Fluxo de Produção na Oficina:** Botão **`⬇️ Baixar DXF`** gera URL assinada temporária (expira em 60 segundos) baixando **1 unidade perfeita** do item.
+- **Planos de Corte / Nesting 2D (`/admin/planos-corte`, permissões `cut_batches.view` e `cut_batches.manage`):** o operador seleciona pedidos pagos de **um único material** (direto na Fila de Corte ou na aba própria) e o sistema encaixa automaticamente as peças em chapas (**MaxRects BSSF** com rotação 90°, margem e espaçamento entre peças), gerando um **`.DXF` R12 unificado por chapa** (`GRAVACAO` → `VINCO` → `CORTE`) e um pacote **`.ZIP`** com `RESUMO_LOTE.txt`.
+  - **Chapa:** padrão vindo de `/admin/configuracoes` (folha de papel ou mesa MDF), editável na hora (largura, altura, margem, espaçamento) para aproveitar retalhos.
+  - **MDF:** modo **por peça** (padrão, desmembra Fundo/Tampa/Frente/Trás/Laterais/Trava com a gravação acoplada ao painel) ou **caixa completa**.
+  - **Histórico:** lotes salvos em `cut_batches`, `cut_batch_items` e `cut_batch_sheets` (RLS Default Deny), com ações *Iniciar corte* (pedidos `paid` → `cutting`), *Concluir* e *Cancelar*; downloads privados via URL assinada de 60 s (`dxf.download`).
 
 ---
 

@@ -44,5 +44,6 @@
 - **Modais Responsivos (`src/components/ui/modal.tsx`):**
   - `DetailModal`: bottom-sheet no mobile (`rounded-t-3xl max-h-[92dvh]`) e centralizado no desktop.
   - `FormModal`: tela cheia no mobile (`h-[100dvh] rounded-none`) e dialog no desktop (`md:rounded-3xl md:max-h-[95vh]`).
+- **Planos de Corte (`/admin/planos-corte`):** layout em duas colunas no desktop (`xl:`) — pedidos pagos com seleção por item à esquerda, configuração de chapa + prévia SVG responsiva (`SheetNestingPreview`, cor HSL estável por pedido) à direita; empilhado no mobile com alvos `>= 44×44px`. Abas "Novo Plano de Corte" e "Histórico de Lotes".
 - **Painel Administrativo (`AdminShell`):** sidebar fixa no desktop (`lg:w-64`) e navegação horizontal por abas com alvos `>= 44×44px` no mobile.
 - **Unidades:** Sempre exibir **centímetros (cm)** ao cliente final; milímetros (`mm`) no motor CAD e no `/admin`.
