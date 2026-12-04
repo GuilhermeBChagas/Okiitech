@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu, Package, ShoppingBag, X } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AccountMenu, type AccountMenuUser } from '@/features/auth/components/account-menu';
@@ -41,14 +42,15 @@ export function StoreHeader({ user = null }: StoreHeaderProps) {
               {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
 
-            <Link
-              href="/"
-              className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink"
-            >
-              <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm text-white">
-                ▣
-              </span>
-              <span>CaixaLab</span>
+            <Link href="/" className="flex min-h-11 items-center" aria-label="Okiitech — Início">
+              <Image
+                src="/images/okiitech-logo.png"
+                alt="Okiitech"
+                width={750}
+                height={367}
+                priority
+                className="h-9 w-auto object-contain sm:h-10"
+              />
             </Link>
           </div>
 
@@ -89,7 +91,7 @@ export function StoreHeader({ user = null }: StoreHeaderProps) {
             >
               <ShoppingBag className="size-4 text-kraft" />
               <span className="hidden xs:inline sm:inline">Sacola</span>
-              <span className="rounded-full bg-cta px-2 py-0.5 text-xs font-extrabold text-white">
+              <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-extrabold text-white">
                 {count}
               </span>
             </button>

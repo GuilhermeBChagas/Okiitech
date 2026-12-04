@@ -25,7 +25,7 @@ export async function quoteMelhorEnvioShipping(
       Accept: 'application/json',
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
-      'User-Agent': 'CaixaLab/1.0 (contato@caixalab.com.br)',
+      'User-Agent': 'Okiitech/1.0 (contato@okiitech.com.br)',
     },
     body: JSON.stringify({
       from: { postal_code: input.originZipCode },

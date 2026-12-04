@@ -124,7 +124,7 @@ export function CheckoutClient({ defaultRecipientName, pixDiscountPercent }: Che
         action={
           <Link
             href="/estudio/tampa-articulada"
-            className="inline-flex min-h-11 items-center rounded-xl bg-cta px-5 text-sm font-bold text-white"
+            className="inline-flex min-h-11 items-center rounded-xl bg-ink px-5 text-sm font-bold text-white transition-colors hover:bg-ink-hover"
           >
             Personalizar Caixa
           </Link>
@@ -424,7 +424,7 @@ export function CheckoutClient({ defaultRecipientName, pixDiscountPercent }: Che
                   type="checkbox"
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-0.5 size-5 shrink-0 accent-cta"
+                  className="mt-0.5 size-5 shrink-0 accent-ink"
                   required
                 />
                 <span className="font-semibold">{LEGAL_TERMS_TEXT}</span>

@@ -34,7 +34,7 @@ export async function createMercadoPagoCharge(
       },
       body: JSON.stringify({
         transaction_amount: Number(input.totalBrl.toFixed(2)),
-        description: `CaixaLab Pedido #${input.orderId}`,
+        description: `Okiitech Pedido #${input.orderId}`,
         payment_method_id: 'pix',
         external_reference: String(input.orderId),
         notification_url: `${input.originUrl}/api/webhooks/payments`,
@@ -77,7 +77,7 @@ export async function createMercadoPagoCharge(
       items: [
         {
           id: `order-${input.orderId}`,
-          title: `CaixaLab Pedido #${input.orderId}`,
+          title: `Okiitech Pedido #${input.orderId}`,
           quantity: 1,
           currency_id: 'BRL',
           unit_price: Number(input.totalBrl.toFixed(2)),

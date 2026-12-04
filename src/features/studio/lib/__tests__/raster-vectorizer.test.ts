@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { vectorizeRgbaPixels } from '../raster-vectorizer';
+import { detectRecommendedVectorizeMode, vectorizeRgbaPixels } from '../raster-vectorizer';
 
 function createTestImageRgba(
   w: number,
@@ -98,5 +98,89 @@ describe('Raster Vectorizer (Smart, P&B e Brasão/Cor)', () => {
 
     expect(res.paths.length).toBe(1);
     expect(res.aspect).toBeCloseTo(1, 1);
+  });
+
+  it('preserva micro-detalhes e letras pequenas (~30 px²) sem descartar no despeckle', () => {
+    const rgba = createTestImageRgba(300, 300, (x, y) => {
+      // Aro externo grande (define bounding box ~260x260)
+      const dist = Math.hypot(x - 150, y - 150);
+      if (dist >= 120 && dist <= 130) return [20, 20, 20, 255];
+      // Micro-caractere interno 6x6 px (~36 px²)
+      if (x >= 147 && x <= 152 && y >= 200 && y <= 205) return [20, 20, 20, 255];
+      return [255, 255, 255, 255];
+    });
+
+    const res = vectorizeRgbaPixels(rgba, 300, 300, {
+      mode: 'bw',
+      threshold: 160,
+      smoothEps: 1.0,
+      invert: false,
+    });
+
+    // Aro (2 loops: externo + interno) + micro-caractere (1 loop) = >= 3 loops
+    expect(res.paths.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('isola fundo preto externo e extrai aro + detalhes dourados de brasão escuro no modo color', () => {
+    const rgba = createTestImageRgba(160, 160, (x, y) => {
+      const dist = Math.hypot(x - 80, y - 80);
+      // Fundo preto externo
+      if (dist > 70) return [0, 0, 0, 255];
+      // Aro externo dourado
+      if (dist >= 62 && dist <= 70) return [225, 185, 70, 255];
+      // Miolo claro central (ex.: símbolo branco)
+      if (dist <= 16) return [240, 240, 240, 255];
+      // Escudo interno azul escuro
+      return [12, 42, 95, 255];
+    });
+
+    const res = vectorizeRgbaPixels(rgba, 160, 160, {
+      mode: 'color',
+      threshold: 160,
+      smoothEps: 1.0,
+      invert: false,
+    });
+
+    expect(res.paths.length).toBeGreaterThanOrEqual(3);
+    expect(res.aspect).toBeCloseTo(1, 1);
+  });
+
+  it('respeita teto máximo de segmentos (maxSegments) sem quebrar loops', () => {
+    const rgba = createTestImageRgba(180, 180, (x, y) => {
+      // Grade xadrez 2x2 densa para gerar muitos vértices e células de sela
+      if (x >= 20 && x <= 160 && y >= 20 && y <= 160) {
+        return (Math.floor(x / 6) + Math.floor(y / 6)) % 2 === 0
+          ? [15, 15, 15, 255]
+          : [255, 255, 255, 255];
+      }
+      return [255, 255, 255, 255];
+    });
+
+    const res = vectorizeRgbaPixels(rgba, 180, 180, {
+      mode: 'bw',
+      threshold: 140,
+      smoothEps: 0.6,
+      invert: false,
+      maxSegments: 800,
+    });
+
+    expect(res.paths.length).toBeGreaterThan(0);
+    expect(res.segCount).toBeLessThanOrEqual(800);
+  });
+
+  it('detecta modo color para brasão escuro multicolorido e smart para PNG transparente', () => {
+    const crestRgba = createTestImageRgba(96, 96, (x, y) => {
+      const dist = Math.hypot(x - 48, y - 48);
+      if (dist > 40) return [5, 5, 5, 255];
+      if (dist > 34) return [225, 185, 65, 255];
+      return [12, 45, 100, 255];
+    });
+    expect(detectRecommendedVectorizeMode(crestRgba, 96, 96)).toBe('color');
+
+    const pngRgba = createTestImageRgba(96, 96, (x, y) => {
+      if (x >= 20 && x <= 76 && y >= 20 && y <= 76) return [30, 30, 30, 255];
+      return [255, 255, 255, 0];
+    });
+    expect(detectRecommendedVectorizeMode(pngRgba, 96, 96)).toBe('smart');
   });
 });

@@ -202,7 +202,7 @@ export function AiStudioPanel({ studio, capturePreviewDataUrl }: AiStudioPanelPr
                 </Badge>
                 <a
                   href={result.imageUrl}
-                  download={`caixalab-estudio-${scene}.png`}
+                  download={`okiitech-estudio-${scene}.png`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-bold text-ink hover:border-ink"

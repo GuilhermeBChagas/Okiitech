@@ -1,6 +1,7 @@
 'use client';
 
-import { Lock, LogIn, Mail, UserPlus } from 'lucide-react';
+import { LogIn, Mail, UserPlus } from 'lucide-react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -92,12 +93,18 @@ export function AuthForm({ nextPath, isGoogleEnabled }: AuthFormProps) {
     <Card className="mx-auto w-full max-w-md">
       <CardHeader className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-10 place-items-center rounded-xl bg-kraft-soft text-kraft-deep">
-            <Lock className="size-5" />
+          <span className="grid size-11 place-items-center rounded-xl border border-border bg-surface">
+            <Image
+              src="/images/okiitech-icon.png"
+              alt="Okiitech"
+              width={28}
+              height={28}
+              className="size-7 object-contain"
+            />
           </span>
           <div>
             <h1 className="text-lg font-extrabold text-ink">
-              {mode === 'login' ? 'Entrar na CaixaLab' : 'Criar Conta'}
+              {mode === 'login' ? 'Entrar na Okiitech' : 'Criar Conta'}
             </h1>
             <p className="text-xs text-muted">
               Acompanhe seus pedidos e medidas personalizadas a laser.

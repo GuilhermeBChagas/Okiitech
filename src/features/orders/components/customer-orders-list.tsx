@@ -31,7 +31,7 @@ export function CustomerOrdersList({
         action={
           <Link
             href="/estudio/tampa-articulada"
-            className="inline-flex min-h-11 items-center rounded-xl bg-cta px-5 text-sm font-bold text-white transition-colors hover:bg-cta-hover"
+            className="inline-flex min-h-11 items-center rounded-xl bg-ink px-5 text-sm font-bold text-white transition-colors hover:bg-ink-hover"
           >
             Personalizar Minha Caixa
           </Link>

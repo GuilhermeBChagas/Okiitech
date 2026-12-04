@@ -23,6 +23,12 @@ export interface StudioLogoLayer {
   id: string;
   face: FaceKey;
   fileName: string;
+  displayName?: string;
+  previewDataUrl?: string;
+  recommendedMode?: VectorizeMode;
+  recommendationReason?: string;
+  hasDarkBackground?: boolean;
+  suggestAiClean?: boolean;
   sourceType: 'svg' | 'raster';
   paths: Point2D[][];
   aspect: number;
@@ -37,6 +43,8 @@ export interface StudioLogoLayer {
   threshold: number;
   smoothEps: number;
   invert: boolean;
+  /** Indica se a imagem atual foi gerada por limpeza IA com original preservado em memória para reversão. */
+  hasAiCleanedOriginal?: boolean;
 }
 
 export type StudioLayer = StudioTextLayer | StudioLogoLayer;

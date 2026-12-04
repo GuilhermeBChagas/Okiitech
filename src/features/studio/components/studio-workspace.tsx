@@ -1,13 +1,13 @@
 'use client';
 
-import { Package, Ruler, ShieldCheck, ShoppingBag, Sparkles } from 'lucide-react';
+import { Package, Ruler, ShoppingBag, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs } from '@/components/ui/tabs';
-import { BOX_MODELS, getBoxModelBySlug, type PricingSettings } from '@/config/app';
+import { getBoxModelBySlug, type PricingSettings } from '@/config/app';
 import { useLocalCart } from '@/features/storefront/hooks/use-local-cart';
 import { calculatePixPrice, type StoredCartLayer } from '@/features/storefront/lib/local-cart';
 import type { BoxModelSlug, FaceKey, MaterialSpec, SheetConfig } from '@/lib/cad/types';
@@ -75,6 +75,7 @@ export function StudioWorkspace({
     arrangeFaceStack,
     getRasterLayerDataUrl,
     applyCleanedRasterImage,
+    revertCleanedRasterImage,
   } = useStudio(initialModelSlug, {
     materials,
     sheetConfig,
@@ -207,44 +208,16 @@ export function StudioWorkspace({
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-5 pb-28 sm:px-6 lg:pb-10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/"
-            className="inline-flex min-h-9 items-center text-xs font-bold text-muted hover:text-ink"
-          >
-            ← Voltar aos modelos
-          </Link>
-          <h1 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
-            {modelDef.name}
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1 rounded-full border border-border bg-surface p-1">
-            {BOX_MODELS.map((m) => {
-              const isCurrent = m.slug === state.modelSlug;
-              return (
-                <Link
-                  key={m.slug}
-                  href={`/estudio/${m.slug}`}
-                  className={`inline-flex min-h-8 items-center rounded-full px-3 text-xs font-bold transition-colors ${
-                    isCurrent
-                      ? 'bg-ink text-white'
-                      : 'text-muted hover:bg-kraft-soft hover:text-ink'
-                  }`}
-                >
-                  {m.name.replace('Caixa ', '')}
-                </Link>
-              );
-            })}
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted">
-            <ShieldCheck className="size-3.5 text-cta" />
-            Gravação fiel à prévia 3D • Produção em 2 dias úteis
-          </span>
-        </div>
+      <div className="mb-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-9 items-center text-xs font-bold text-muted hover:text-ink"
+        >
+          ← Voltar aos modelos
+        </Link>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+          {modelDef.name}
+        </h1>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.35fr_0.95fr] lg:items-start">
@@ -274,7 +247,7 @@ export function StudioWorkspace({
           </div>
 
           {state.activeViewerTab === '3d' ? (
-            <div className="relative h-[40dvh] min-h-[260px] max-h-[380px] bg-gradient-to-b from-[#F5F1EB] to-[#E5DDD2] lg:h-[calc(100dvh-13.5rem)] lg:min-h-[520px] lg:max-h-[680px]">
+            <div className="relative h-[40dvh] min-h-[260px] max-h-[380px] bg-gradient-to-b from-[#F4F4F2] to-[#E6E4DF] lg:h-[calc(100dvh-13.5rem)] lg:min-h-[520px] lg:max-h-[680px]">
               <BoxViewer3D
                 ref={viewerRef}
                 studio={state}
@@ -285,7 +258,7 @@ export function StudioWorkspace({
 
               {/* Overlay discreto de cotas e comparador de escala */}
               <div className="pointer-events-none absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full border border-border bg-surface/90 px-3 py-1 text-[11px] font-bold text-ink shadow-xs backdrop-blur-xs">
+                <span className="rounded-full border border-border bg-surface/90 px-3 py-1 text-[11px] font-bold tabular-nums text-ink shadow-xs backdrop-blur-xs">
                   {state.widthCm} × {state.depthCm} × {state.heightCm} cm
                 </span>
 
@@ -352,14 +325,19 @@ export function StudioWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-4 py-2.5 text-xs text-muted">
             <span>
               Dimensões:{' '}
-              <strong className="text-ink">
+              <strong className="tabular-nums text-ink">
                 {state.widthCm} × {state.depthCm} × {state.heightCm} cm
               </strong>{' '}
               • {activeMaterial.name}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Package className="size-3.5 text-kraft" />
-              Enviada desmontada • Montagem rápida sem cola
+            <span className="inline-flex items-center gap-2">
+              <span className="hidden sm:inline-flex items-center gap-1">
+                <Package className="size-3.5 text-kraft" />
+                Montagem sem cola
+              </span>
+              <strong className="tabular-nums text-ink">
+                R$ {evaluation.quote.totalBrl.toFixed(2).replace('.', ',')} ({state.qty} un.)
+              </strong>
             </span>
           </div>
         </Card>
@@ -384,6 +362,7 @@ export function StudioWorkspace({
           onRetraceRasterLayer={retraceRasterLayer}
           cleaningLogoLayerId={cleaningLogoLayerId}
           onCleanLogoWithAi={(id) => void handleCleanLogoWithAi(id)}
+          onRevertAiLogo={revertCleanedRasterImage}
           onArrangeFaceStack={arrangeFaceStack}
           onAddToCart={handleAddToCart}
           hasDxfExportAccess={hasDxfExportAccess}
@@ -395,13 +374,13 @@ export function StudioWorkspace({
       {/* BARRA FIXA MOBILE DE AÇÃO RÁPIDA */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
         <div>
-          <div className="text-[11px] font-semibold text-muted">
+          <div className="text-[11px] font-semibold tabular-nums text-muted">
             {state.qty} un. •{' '}
             <span className="font-bold text-cta">
               R$ {pixTotalBrl.toFixed(2).replace('.', ',')} Pix
             </span>
           </div>
-          <div className="text-lg font-extrabold text-ink">
+          <div className="text-lg font-extrabold tabular-nums text-ink">
             R$ {evaluation.quote.totalBrl.toFixed(2).replace('.', ',')}
           </div>
         </div>

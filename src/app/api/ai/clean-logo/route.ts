@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
 
     const paramHash = computeAiParamHash('clean_logo', {
       imgHash: computeSha256(parsed.data.imageDataUrl),
+      promptVersion: 'v2',
     });
 
     const rawIp =

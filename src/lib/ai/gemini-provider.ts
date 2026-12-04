@@ -35,9 +35,10 @@ export function buildStudioMockupPrompt(params: {
 
 export function buildCleanLogoPrompt(): string {
   return [
-    'Converta esta imagem de logotipo ou brasão em uma arte vetorial 2D plana (line-art e preenchimento sólido) estritamente PRETO PURO (#000000) sobre fundo BRANCO PURO (#FFFFFF), pronta para gravação e corte a laser CO₂.',
-    'Remova completamente degradês metálicos, brilhos 3D, reflexos, sombras projetadas e texturas de fundo.',
-    'Preserve todos os textos legíveis, letras finas, brasões e contornos fechados com alto contraste nítido.',
+    'Converta esta imagem de logotipo ou brasão em uma arte vetorial 2D monocromática chapada (estilo carimbo/silhueta com preenchimento sólido puro), estritamente PRETO PURO (#000000) sobre fundo BRANCO PURO (#FFFFFF), pronta para gravação a laser CO₂.',
+    'REGRA DE TRAÇO: mantenha letras, números, faixas e símbolos preenchidos em preto sólido contínuo; NUNCA transforme letras sólidas em contornos duplos ocos ou linhas vazadas.',
+    'REGRA DE FIDELIDADE DE TEXTO: preserve de forma literal e exata cada palavra, sigla, pontuação e número/ano exatamente como na imagem original — é proibido alterar dígitos, inventar letras ou abreviar textos.',
+    'Remova completamente fundos externos, texturas de tecido/bordado, degradês metálicos, brilhos 3D, reflexos e sombras projetadas, mantendo aros circulares fechados e simetria geométrica fiel.',
   ].join(' ');
 }
 

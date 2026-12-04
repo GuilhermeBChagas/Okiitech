@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Store,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -93,11 +94,17 @@ export function AdminShell({ actor, children }: AdminShellProps) {
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-border lg:bg-surface">
         <div className="border-b border-border px-5 py-4">
           <div className="flex items-center gap-2.5 font-extrabold">
-            <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm text-white">
-              ▣
+            <span className="grid size-8 place-items-center rounded-lg border border-border bg-bg">
+              <Image
+                src="/images/okiitech-icon.png"
+                alt="Okiitech"
+                width={22}
+                height={22}
+                className="size-5 object-contain"
+              />
             </span>
             <div>
-              <div className="text-sm leading-tight">CaixaLab Oficina</div>
+              <div className="text-sm leading-tight">Okiitech Oficina</div>
               <div className="text-[11px] font-medium text-muted">Painel Privado (mm)</div>
             </div>
           </div>
@@ -151,10 +158,16 @@ export function AdminShell({ actor, children }: AdminShellProps) {
         <header className="sticky top-0 z-30 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-extrabold">
-              <span className="grid size-8 place-items-center rounded-lg bg-ink text-xs text-white">
-                ▣
+              <span className="grid size-8 place-items-center rounded-lg border border-border bg-bg">
+                <Image
+                  src="/images/okiitech-icon.png"
+                  alt="Okiitech"
+                  width={22}
+                  height={22}
+                  className="size-5 object-contain"
+                />
               </span>
-              <span className="text-sm">Oficina CaixaLab</span>
+              <span className="text-sm">Oficina Okiitech</span>
               <Badge variant="ok">{actor.role}</Badge>
             </div>
             <div className="flex items-center gap-1.5">

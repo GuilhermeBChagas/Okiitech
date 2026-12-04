@@ -62,10 +62,16 @@ describe('Safe Zone positioning helpers', () => {
     expect(clampedBottomRight.posYPercent).toBeLessThan(90);
   });
 
-  it('alinha rapidamente ao topo e centro dentro da área segura', () => {
+  it('alinha rapidamente ao topo, centro, centerX e centerY dentro da área segura', () => {
     const topPos = getQuickAlignPosition('top', sampleLogoLayer, 120, 90, 8);
     const centerPos = getQuickAlignPosition('center', sampleLogoLayer, 120, 90, 8);
+    const movedLogo: StudioLogoLayer = { ...sampleLogoLayer, posXPercent: 28, posYPercent: 72 };
+    const cxPos = getQuickAlignPosition('centerX', movedLogo, 120, 90, 8);
+    const cyPos = getQuickAlignPosition('centerY', movedLogo, 120, 90, 8);
+
     expect(topPos.posYPercent).toBeLessThan(50);
     expect(centerPos).toEqual({ posXPercent: 50, posYPercent: 50 });
+    expect(cxPos).toEqual({ posXPercent: 50, posYPercent: 72 });
+    expect(cyPos).toEqual({ posXPercent: 28, posYPercent: 50 });
   });
 });

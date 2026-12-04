@@ -50,7 +50,7 @@ export function ModelCard({ model }: ModelCardProps) {
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
           <div className="text-xs text-muted">
             A partir de
-            <strong className="block text-base text-ink">
+            <strong className="block text-base tabular-nums text-ink">
               R$ {model.startingPriceBrl.toFixed(2).replace('.', ',')} / un
             </strong>
             <span className="text-[11px] font-semibold text-cta">Até -25% no atacado</span>

@@ -70,7 +70,7 @@ export function CartPageClient() {
         action={
           <Link
             href="/estudio/tampa-articulada"
-            className="inline-flex min-h-11 items-center rounded-xl bg-cta px-5 text-sm font-bold text-white hover:bg-cta-hover"
+            className="inline-flex min-h-11 items-center rounded-xl bg-ink px-5 text-sm font-bold text-white transition-colors hover:bg-ink-hover"
           >
             Personalizar Minha Caixa
           </Link>
@@ -263,7 +263,7 @@ export function CartPageClient() {
 
           <Link
             href="/checkout"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-extrabold text-white transition-colors hover:bg-cta-hover"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-extrabold text-white transition-colors hover:bg-ink-hover"
           >
             <span>Ir para o Checkout</span>
             <ArrowRight className="size-4" />

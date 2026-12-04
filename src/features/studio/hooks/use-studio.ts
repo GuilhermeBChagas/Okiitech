@@ -14,7 +14,16 @@ import { readLocalCart } from '@/features/storefront/lib/local-cart';
 import { evaluateStudioDesign } from '@/lib/cad/client';
 import { parseSvgToNormalizedPaths } from '@/lib/cad/svg-parser';
 import type { BoxModelSlug, FaceKey, MaterialSpec, SheetConfig } from '@/lib/cad/types';
-import { type VectorizeMode, vectorizeImageElement } from '../lib/raster-vectorizer';
+import {
+  createRasterThumbnailDataUrl,
+  createSvgThumbnailDataUrl,
+  formatFriendlyLogoName,
+} from '../lib/logo-utils';
+import {
+  analyzeImageElement,
+  type VectorizeMode,
+  vectorizeImageElement,
+} from '../lib/raster-vectorizer';
 import {
   clampPositionToSafeZone,
   getFaceDimensionsMm,
@@ -70,7 +79,6 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     compatibleInitialMaterials[0] ??
     getMaterialByCode(initialModel.defaultMaterialCode) ??
     availableMaterials[0]!;
-  const initialTextId = 'txt-initial-1';
 
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [state, setState] = useState<StudioState>(() => ({
@@ -81,21 +89,8 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     heightCm: options.initialPreset?.heightCm ?? initialModel.defaultDimensionsCm.height,
     lidStyle: 'flat',
     qty: Math.max(25, initialMat.minQty),
-    layers: [
-      {
-        kind: 'text',
-        id: initialTextId,
-        face: 'top',
-        text: 'CAFÉ ARTESANAL\nEdição Especial',
-        fontId: 'montserrat',
-        style: 'fill',
-        sizePercent: 85,
-        posXPercent: 50,
-        posYPercent: 50,
-        rotationDeg: 0,
-      },
-    ],
-    selectedLayerId: initialTextId,
+    layers: [],
+    selectedLayerId: null,
     showSafeZone: true,
     clampToSafeZone: true,
     activeCamera: 'iso',
@@ -162,6 +157,18 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
   }, [options.editCartItemId]);
 
   const rasterImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const originalRasterImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const retraceTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    const timers = retraceTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
 
   const compatibleMaterials = useMemo(() => {
     const model = getBoxModelBySlug(state.modelSlug);
@@ -383,11 +390,21 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     if (isSvg) {
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const parsed = parseSvgToNormalizedPaths(String(ev.target?.result ?? ''));
+        const svgText = String(ev.target?.result ?? '');
+        const parsed = parseSvgToNormalizedPaths(svgText);
+        const previewDataUrl = createSvgThumbnailDataUrl(svgText);
+        const logoIndex = state.layers.filter((l) => l.kind === 'logo').length + 1;
+        const displayName = formatFriendlyLogoName(file.name, logoIndex);
         if (targetLogoId) {
           rasterImagesRef.current.delete(targetLogoId);
           updateLayer(targetLogoId, {
             fileName: file.name,
+            displayName,
+            previewDataUrl,
+            recommendedMode: undefined,
+            recommendationReason: undefined,
+            hasDarkBackground: false,
+            suggestAiClean: false,
             sourceType: 'svg',
             paths: parsed.paths,
             aspect: parsed.aspect,
@@ -405,6 +422,8 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
           id: newId,
           face,
           fileName: file.name,
+          displayName,
+          previewDataUrl,
           sourceType: 'svg',
           paths: parsed.paths,
           aspect: parsed.aspect,
@@ -452,23 +471,38 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
+        const analysis = analyzeImageElement(img);
+        const initialInvert = analysis.hasDarkBackground && analysis.mode === 'bw';
+        const previewDataUrl = createRasterThumbnailDataUrl(img);
+        const logoIndex = state.layers.filter((l) => l.kind === 'logo').length + 1;
+        const displayName = formatFriendlyLogoName(file.name, logoIndex);
         const vec = vectorizeImageElement(img, {
-          mode: 'smart',
+          mode: analysis.mode,
           threshold: 160,
           smoothEps: 1.2,
-          invert: false,
+          invert: initialInvert,
         });
 
         if (targetLogoId) {
           rasterImagesRef.current.set(targetLogoId, img);
+          originalRasterImagesRef.current.delete(targetLogoId);
           updateLayer(targetLogoId, {
             fileName: file.name,
+            displayName,
+            previewDataUrl,
+            recommendedMode: analysis.mode,
+            recommendationReason: analysis.reason,
+            hasDarkBackground: analysis.hasDarkBackground,
+            suggestAiClean: analysis.suggestAiClean,
             sourceType: 'raster',
             paths: vec.paths,
             aspect: vec.aspect,
             segCount: vec.segCount,
             isHighComplexity: vec.isHighComplexity,
-            mode: 'smart',
+            style: 'fill',
+            mode: analysis.mode,
+            invert: initialInvert,
+            hasAiCleanedOriginal: false,
           });
           return;
         }
@@ -483,20 +517,27 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
           id: newId,
           face,
           fileName: file.name,
+          displayName,
+          previewDataUrl,
+          recommendedMode: analysis.mode,
+          recommendationReason: analysis.reason,
+          hasDarkBackground: analysis.hasDarkBackground,
+          suggestAiClean: analysis.suggestAiClean,
           sourceType: 'raster',
           paths: vec.paths,
           aspect: vec.aspect,
           segCount: vec.segCount,
           isHighComplexity: vec.isHighComplexity,
-          style: 'line',
-          mode: 'smart',
+          style: 'fill',
+          mode: analysis.mode,
           sizePercent: 45,
           posXPercent: 50,
           posYPercent: posY,
           rotationDeg: 0,
           threshold: 160,
           smoothEps: 1.2,
-          invert: false,
+          invert: initialInvert,
+          hasAiCleanedOriginal: false,
         };
         const dims = getFaceDimensionsMm(
           face,
@@ -531,46 +572,100 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     layerId: string,
     patch: Partial<{ mode: VectorizeMode; threshold: number; smoothEps: number; invert: boolean }>,
   ) => {
-    setState((prev) => ({
-      ...prev,
-      layers: prev.layers.map((layer) => {
-        if (layer.id !== layerId || layer.kind !== 'logo') return layer;
-        const nextMode = patch.mode ?? layer.mode;
-        const nextThresh = patch.threshold ?? layer.threshold;
-        const nextSmooth = patch.smoothEps ?? layer.smoothEps;
-        const nextInvert = patch.invert ?? layer.invert;
+    const existingTimer = retraceTimersRef.current.get(layerId);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      retraceTimersRef.current.delete(layerId);
+    }
 
-        const img = rasterImagesRef.current.get(layerId);
-        if (!img) {
+    const immediate = patch.mode !== undefined || patch.invert !== undefined;
+
+    if (immediate) {
+      setState((prev) => ({
+        ...prev,
+        layers: prev.layers.map((layer) => {
+          if (layer.id !== layerId || layer.kind !== 'logo') return layer;
+          const nextMode = patch.mode ?? layer.mode;
+          const nextThresh = patch.threshold ?? layer.threshold;
+          const nextSmooth = patch.smoothEps ?? layer.smoothEps;
+          const nextInvert = patch.invert ?? layer.invert;
+
+          const img = rasterImagesRef.current.get(layerId);
+          if (!img) {
+            return {
+              ...layer,
+              mode: nextMode,
+              threshold: nextThresh,
+              smoothEps: nextSmooth,
+              invert: nextInvert,
+            };
+          }
+
+          const vec = vectorizeImageElement(img, {
+            mode: nextMode,
+            threshold: nextThresh,
+            smoothEps: nextSmooth,
+            invert: nextInvert,
+          });
+
           return {
             ...layer,
             mode: nextMode,
             threshold: nextThresh,
             smoothEps: nextSmooth,
             invert: nextInvert,
+            paths: vec.paths,
+            aspect: vec.aspect,
+            segCount: vec.segCount,
+            isHighComplexity: vec.isHighComplexity,
           };
-        }
+        }),
+      }));
+      return;
+    }
 
-        const vec = vectorizeImageElement(img, {
-          mode: nextMode,
-          threshold: nextThresh,
-          smoothEps: nextSmooth,
-          invert: nextInvert,
-        });
-
+    // Atualiza parâmetros imediatamente para fluidez do slider e vetoriza após debounce de 110ms
+    setState((prev) => ({
+      ...prev,
+      layers: prev.layers.map((layer) => {
+        if (layer.id !== layerId || layer.kind !== 'logo') return layer;
         return {
           ...layer,
-          mode: nextMode,
-          threshold: nextThresh,
-          smoothEps: nextSmooth,
-          invert: nextInvert,
-          paths: vec.paths,
-          aspect: vec.aspect,
-          segCount: vec.segCount,
-          isHighComplexity: vec.isHighComplexity,
+          mode: patch.mode ?? layer.mode,
+          threshold: patch.threshold ?? layer.threshold,
+          smoothEps: patch.smoothEps ?? layer.smoothEps,
+          invert: patch.invert ?? layer.invert,
         };
       }),
     }));
+
+    const timer = setTimeout(() => {
+      retraceTimersRef.current.delete(layerId);
+      const img = rasterImagesRef.current.get(layerId);
+      if (!img) return;
+
+      setState((prev) => ({
+        ...prev,
+        layers: prev.layers.map((layer) => {
+          if (layer.id !== layerId || layer.kind !== 'logo') return layer;
+          const vec = vectorizeImageElement(img, {
+            mode: layer.mode,
+            threshold: layer.threshold,
+            smoothEps: layer.smoothEps,
+            invert: layer.invert,
+          });
+          return {
+            ...layer,
+            paths: vec.paths,
+            aspect: vec.aspect,
+            segCount: vec.segCount,
+            isHighComplexity: vec.isHighComplexity,
+          };
+        }),
+      }));
+    }, 110);
+
+    retraceTimersRef.current.set(layerId, timer);
   };
 
   const duplicateLayer = (id: string) => {
@@ -585,6 +680,8 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     if (source.kind === 'logo') {
       const img = rasterImagesRef.current.get(source.id);
       if (img) rasterImagesRef.current.set(newId, img);
+      const origImg = originalRasterImagesRef.current.get(source.id);
+      if (origImg) originalRasterImagesRef.current.set(newId, origImg);
     }
 
     const dims = getFaceDimensionsMm(
@@ -619,7 +716,13 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
   };
 
   const removeLayer = (id: string) => {
+    const timer = retraceTimersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      retraceTimersRef.current.delete(id);
+    }
     rasterImagesRef.current.delete(id);
+    originalRasterImagesRef.current.delete(id);
     setState((prev) => {
       const remaining = prev.layers.filter((l) => l.id !== id);
       const nextSelected =
@@ -672,10 +775,15 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     });
   };
 
+  /**
+   * Exporta a imagem raster original (ou atual) em até 1536px para envio à IA,
+   * com fallback automático para JPEG 0.92 caso o PNG ultrapasse 2,4 MB em base64.
+   */
   const getRasterLayerDataUrl = (layerId: string): string | null => {
-    const img = rasterImagesRef.current.get(layerId);
+    const img =
+      originalRasterImagesRef.current.get(layerId) ?? rasterImagesRef.current.get(layerId);
     if (!img) return null;
-    const maxDim = 1024;
+    const maxDim = 1536;
     const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
     const w = Math.max(1, Math.round(img.width * scale));
     const h = Math.max(1, Math.round(img.height * scale));
@@ -687,27 +795,44 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
-    return canvas.toDataURL('image/png');
+    const pngUrl = canvas.toDataURL('image/png');
+    if (pngUrl.length <= 2_400_000) return pngUrl;
+    return canvas.toDataURL('image/jpeg', 0.92);
   };
 
+  /**
+   * Aplica a arte limpa retornada pela IA preservando a imagem original para reversão em 1 clique.
+   */
   const applyCleanedRasterImage = async (layerId: string, imageUrl: string): Promise<void> => {
     await new Promise<void>((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
+        const currentImg = rasterImagesRef.current.get(layerId);
+        if (currentImg && !originalRasterImagesRef.current.has(layerId)) {
+          originalRasterImagesRef.current.set(layerId, currentImg);
+        }
         rasterImagesRef.current.set(layerId, img);
+        const previewDataUrl = createRasterThumbnailDataUrl(img);
         const vec = vectorizeImageElement(img, {
           mode: 'bw',
           threshold: 165,
-          smoothEps: 1.0,
+          smoothEps: 0.9,
           invert: false,
         });
         updateLayer(layerId, {
           sourceType: 'raster',
+          previewDataUrl,
+          recommendedMode: 'bw',
+          recommendationReason: 'Arte limpa pela IA para corte/gravação nítida.',
+          hasDarkBackground: false,
+          suggestAiClean: false,
+          style: 'fill',
           mode: 'bw',
           threshold: 165,
-          smoothEps: 1.0,
+          smoothEps: 0.9,
           invert: false,
+          hasAiCleanedOriginal: originalRasterImagesRef.current.has(layerId),
           paths: vec.paths,
           aspect: vec.aspect,
           segCount: vec.segCount,
@@ -718,6 +843,44 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
       img.onerror = () => reject(new Error('Falha ao carregar imagem limpa gerada pela IA.'));
       img.src = imageUrl;
     });
+  };
+
+  /**
+   * Restaura a imagem raster original anterior à limpeza por IA.
+   */
+  const revertCleanedRasterImage = (layerId: string): void => {
+    const origImg = originalRasterImagesRef.current.get(layerId);
+    if (!origImg) return;
+
+    rasterImagesRef.current.set(layerId, origImg);
+    originalRasterImagesRef.current.delete(layerId);
+    const analysis = analyzeImageElement(origImg);
+    const previewDataUrl = createRasterThumbnailDataUrl(origImg);
+    const vec = vectorizeImageElement(origImg, {
+      mode: analysis.mode,
+      threshold: 160,
+      smoothEps: 1.2,
+      invert: false,
+    });
+    updateLayer(layerId, {
+      sourceType: 'raster',
+      previewDataUrl,
+      recommendedMode: analysis.mode,
+      recommendationReason: analysis.reason,
+      hasDarkBackground: analysis.hasDarkBackground,
+      suggestAiClean: analysis.suggestAiClean,
+      style: 'fill',
+      mode: analysis.mode,
+      threshold: 160,
+      smoothEps: 1.2,
+      invert: false,
+      hasAiCleanedOriginal: false,
+      paths: vec.paths,
+      aspect: vec.aspect,
+      segCount: vec.segCount,
+      isHighComplexity: vec.isHighComplexity,
+    });
+    toast.info('Imagem original restaurada.');
   };
 
   return {
@@ -739,5 +902,6 @@ export function useStudio(initialModelSlug: BoxModelSlug, options: UseStudioOpti
     arrangeFaceStack,
     getRasterLayerDataUrl,
     applyCleanedRasterImage,
+    revertCleanedRasterImage,
   };
 }

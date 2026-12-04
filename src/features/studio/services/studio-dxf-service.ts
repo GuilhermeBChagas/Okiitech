@@ -61,7 +61,7 @@ export async function downloadStudioDxf(state: StudioState): Promise<string> {
 
   const disposition = res.headers.get('Content-Disposition') ?? '';
   const match = /filename="([^"]+)"/.exec(disposition);
-  const fileName = match?.[1] ?? 'caixalab-smartcarve.dxf';
+  const fileName = match?.[1] ?? 'okiitech-smartcarve.dxf';
 
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

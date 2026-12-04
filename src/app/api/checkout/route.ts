@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const fullName =
       typeof user.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()
         ? user.user_metadata.full_name
-        : (user.email ?? 'Cliente CaixaLab');
+        : (user.email ?? 'Cliente Okiitech');
 
     const result = await createCheckoutOrderServer({
       userId: user.id,

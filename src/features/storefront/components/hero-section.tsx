@@ -3,17 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { BOX_USE_CASE_PRESETS } from '@/config/app';
-
-const SHORT_PRESET_LABELS: Record<string, string> = {
-  vela: 'Vela',
-  caneca: 'E-commerce',
-  cafe: 'Café & Doces',
-};
 
 export function HeroSection() {
-  const quickPresets = BOX_USE_CASE_PRESETS.slice(0, 3);
-
   return (
     <section className="grid gap-8 rounded-3xl border border-border bg-surface p-6 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
       <div>
@@ -47,29 +38,9 @@ export function HeroSection() {
             Ver Modelos
           </Link>
         </div>
-
-        <div className="mt-5">
-          <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-muted">
-            Comece rápido
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {quickPresets.map((preset) => (
-              <Link
-                key={preset.id}
-                href={`/estudio/${preset.modelSlug}?w=${preset.widthCm}&d=${preset.depthCm}&h=${preset.heightCm}&mat=${preset.materialCode}`}
-                className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-3 text-[11px] font-bold text-ink transition-colors hover:border-kraft hover:bg-kraft-soft/50"
-              >
-                <span>{SHORT_PRESET_LABELS[preset.id] ?? preset.label}</span>
-                <span className="font-semibold text-muted">
-                  {preset.widthCm}×{preset.depthCm}×{preset.heightCm} cm
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
       </div>
 
-      <div className="flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-kraft-soft to-[#E6D5C1] p-4 sm:p-5">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#F4F4F2] to-[#E7E5E0] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-bold text-ink shadow-sm">
             <Box className="size-3.5 text-kraft" />
@@ -92,7 +63,7 @@ export function HeroSection() {
           />
         </div>
 
-        <p className="inline-flex items-center justify-center gap-1.5 text-center text-xs font-bold text-kraft-deep">
+        <p className="inline-flex items-center justify-center gap-1.5 text-center text-xs font-bold text-muted">
           <Truck className="size-3.5" />
           Enviadas desmontadas • Frete econômico p/ todo Brasil
         </p>

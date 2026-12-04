@@ -123,7 +123,14 @@ export function clampPositionToSafeZone(
   };
 }
 
-export type QuickAlignPreset = 'top' | 'center' | 'bottom' | 'left' | 'right';
+export type QuickAlignPreset =
+  | 'top'
+  | 'center'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'centerX'
+  | 'centerY';
 
 /**
  * Calcula posição exata de alinhamento rápido dentro da Área Segura.
@@ -137,6 +144,28 @@ export function getQuickAlignPosition(
 ): { posXPercent: number; posYPercent: number } {
   if (preset === 'center') {
     return { posXPercent: 50, posYPercent: 50 };
+  }
+
+  if (preset === 'centerX') {
+    return clampPositionToSafeZone(
+      layer,
+      50,
+      layer.posYPercent,
+      faceWidthMm,
+      faceHeightMm,
+      safeMarginMm,
+    );
+  }
+
+  if (preset === 'centerY') {
+    return clampPositionToSafeZone(
+      layer,
+      layer.posXPercent,
+      50,
+      faceWidthMm,
+      faceHeightMm,
+      safeMarginMm,
+    );
   }
 
   const targetX = preset === 'left' ? 0 : preset === 'right' ? 100 : layer.posXPercent;

@@ -10,7 +10,7 @@ export function createSimulatorPaymentCharge(input: CreateChargeInput): PaymentC
 
   const pixCopyPaste =
     input.method === 'pix'
-      ? `00020126360014BR.GOV.BCB.PIX0114SIMULADORLOCAL520400005303986540${amountFixed.length}${amountFixed}5802BR5914CAIXALAB LASER6009SAO PAULO62150511PEDIDO${input.orderId}6304SIMU`
+      ? `00020126360014BR.GOV.BCB.PIX0114SIMULADORLOCAL520400005303986540${amountFixed.length}${amountFixed}5802BR5914OKIITECH LASER6009SAO PAULO62150511PEDIDO${input.orderId}6304SIMU`
       : undefined;
 
   return {

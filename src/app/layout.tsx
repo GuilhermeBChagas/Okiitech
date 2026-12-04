@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'CaixaLab — Embalagens Sob Medida Gravadas a Laser',
+  title: 'Okiitech — Embalagens Sob Medida Gravadas a Laser',
   description:
     'Embalagens personalizadas em Papel Kraft, Papelão Micro-ondulado e MDF cortadas e gravadas a laser sob medida.',
 };
