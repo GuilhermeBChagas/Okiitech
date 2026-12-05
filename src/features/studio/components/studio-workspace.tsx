@@ -14,7 +14,6 @@ import type { BoxModelSlug, FaceKey, MaterialSpec, SheetConfig } from '@/lib/cad
 import { useStudio } from '../hooks/use-studio';
 import type { StudioInitialPreset } from '../lib/studio-presets';
 import { cleanLogoWithAi } from '../services/studio-ai-service';
-import { downloadStudioDxf } from '../services/studio-dxf-service';
 import type { CameraFocusKey, StudioViewerTab } from '../types';
 import { AiStudioPanel } from './ai-studio-panel';
 import { BoxViewer3D, type BoxViewer3DHandle } from './box-viewer-3d';
@@ -34,7 +33,6 @@ export interface StudioWorkspaceProps {
   initialPreset?: StudioInitialPreset;
   editCartItemId?: string | null;
   pixDiscountPercent?: number;
-  hasDxfExportAccess?: boolean;
   materials?: readonly MaterialSpec[];
   sheetConfig?: SheetConfig;
   pricingSettings?: PricingSettings;
@@ -45,14 +43,12 @@ export function StudioWorkspace({
   initialPreset,
   editCartItemId = null,
   pixDiscountPercent = 5,
-  hasDxfExportAccess = false,
   materials,
   sheetConfig,
   pricingSettings,
 }: StudioWorkspaceProps) {
   const viewerRef = useRef<BoxViewer3DHandle | null>(null);
   const lastPreviewDataUrlRef = useRef<string | null>(null);
-  const [isExportingDxf, setIsExportingDxf] = useState(false);
   const [cleaningLogoLayerId, setCleaningLogoLayerId] = useState<string | null>(null);
   const [isScaleRefVisible, setIsScaleRefVisible] = useState(false);
   const { addItem, openCartDrawer } = useLocalCart();
@@ -160,19 +156,6 @@ export function StudioWorkspace({
         : `${state.qty}× ${modelDef.name} adicionadas à sacola!`,
     );
     openCartDrawer();
-  };
-
-  const handleExportDxf = async () => {
-    setIsExportingDxf(true);
-    try {
-      const fileName = await downloadStudioDxf(state);
-      toast.success(`DXF R12 baixado para teste: ${fileName}`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Falha ao exportar DXF.';
-      toast.error(msg);
-    } finally {
-      setIsExportingDxf(false);
-    }
   };
 
   const handleCleanLogoWithAi = async (layerId: string) => {
@@ -365,9 +348,6 @@ export function StudioWorkspace({
           onRevertAiLogo={revertCleanedRasterImage}
           onArrangeFaceStack={arrangeFaceStack}
           onAddToCart={handleAddToCart}
-          hasDxfExportAccess={hasDxfExportAccess}
-          isExportingDxf={isExportingDxf}
-          onExportDxf={handleExportDxf}
         />
       </div>
 

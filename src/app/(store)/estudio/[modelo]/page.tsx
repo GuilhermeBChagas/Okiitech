@@ -3,7 +3,6 @@ import { BOX_MODELS } from '@/config/app';
 import { StudioWorkspace } from '@/features/studio/components/studio-workspace';
 import { parseStudioQueryParams } from '@/features/studio/lib/studio-presets';
 import type { BoxModelSlug } from '@/lib/cad/types';
-import { hasPermission, resolveActorFromServer } from '@/lib/rbac/guard';
 import { getActiveMaterialsServer, getPublicShopConfigServer } from '@/lib/supabase/catalog-server';
 
 export const dynamic = 'force-dynamic';
@@ -23,12 +22,10 @@ export default async function StudioPage({
 
   const parsedQuery = parseStudioQueryParams(resolvedSearch);
 
-  const [actor, materials, shopConfig] = await Promise.all([
-    resolveActorFromServer(),
+  const [materials, shopConfig] = await Promise.all([
     getActiveMaterialsServer(),
     getPublicShopConfigServer(),
   ]);
-  const canExportDxf = hasPermission(actor, 'dxf.generate');
 
   return (
     <StudioWorkspace
@@ -36,7 +33,6 @@ export default async function StudioPage({
       initialPreset={parsedQuery.initialPreset}
       editCartItemId={parsedQuery.editCartItemId}
       pixDiscountPercent={shopConfig.pixDiscountPercent}
-      hasDxfExportAccess={canExportDxf}
       materials={materials}
       sheetConfig={shopConfig.sheetConfig}
       pricingSettings={shopConfig.pricingSettings}

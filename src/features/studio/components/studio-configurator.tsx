@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Copy,
-  Download,
   Image as ImageIcon,
   ImagePlus,
   ShoppingBag,
@@ -76,9 +75,6 @@ export interface StudioConfiguratorProps {
   onRevertAiLogo?: (layerId: string) => void;
   onArrangeFaceStack: (face: FaceKey) => void;
   onAddToCart: () => void;
-  hasDxfExportAccess?: boolean;
-  isExportingDxf?: boolean;
-  onExportDxf?: () => void;
 }
 
 export function StudioConfigurator({
@@ -103,9 +99,6 @@ export function StudioConfigurator({
   onRevertAiLogo,
   onArrangeFaceStack,
   onAddToCart,
-  hasDxfExportAccess = false,
-  isExportingDxf = false,
-  onExportDxf,
 }: StudioConfiguratorProps) {
   const [activeStep, setActiveStep] = useState<ConfigStepKey>('size');
   const qtyOptions = material.minQty <= 1 ? [1, 10, 25, 50] : [10, 25, 50, 100];
@@ -653,20 +646,6 @@ export function StudioConfigurator({
             <ShoppingBag className="size-4" />
             {isEditingCartItem ? 'Atualizar na Sacola' : 'Adicionar à Sacola'}
           </Button>
-
-          {hasDxfExportAccess && onExportDxf ? (
-            <Button
-              variant="outline"
-              size="sm"
-              isFullWidth
-              isLoading={isExportingDxf}
-              disabled={!evaluation.fitsSheet}
-              onClick={onExportDxf}
-            >
-              <Download className="size-4" />
-              {isExportingDxf ? 'Gerando DXF...' : 'Baixar .DXF R12 (Teste Admin)'}
-            </Button>
-          ) : null}
         </CardContent>
       </Card>
     </div>

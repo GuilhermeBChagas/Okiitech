@@ -37,6 +37,14 @@ export interface OrderQueuePanelProps {
   isDevMode: boolean;
 }
 
+const ORDER_STATUS_CARD_STYLES: Record<AdminOrderRecord['status'], string> = {
+  pending: 'border-l-status-warn-fg bg-status-warn-bg/20',
+  paid: 'border-l-brand bg-brand-soft/30',
+  cutting: 'border-l-cad-crease bg-cad-crease/5',
+  shipped: 'border-l-status-ok-fg bg-status-ok-bg/20',
+  canceled: 'border-l-status-err-fg bg-status-err-bg/20',
+};
+
 const STATUS_FILTER_OPTIONS = [
   { value: 'all', label: 'Todos os status' },
   { value: 'paid', label: 'Pago (Fila de Corte)' },
@@ -249,8 +257,11 @@ export function OrderQueuePanel({
             const meta = ORDER_STATUS_META[order.status];
             const firstItem = order.items[0];
             return (
-              <Card key={order.id}>
-                <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <Card
+                key={order.id}
+                className={`border-l-4 ${ORDER_STATUS_CARD_STYLES[order.status]}`}
+              >
+                <CardContent className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-4 sm:grid-cols-[1.25rem_minmax(0,1fr)_auto] sm:items-center">
                   {canPlanCuts && order.status === 'paid' ? (
                     <input
                       type="checkbox"
@@ -259,7 +270,9 @@ export function OrderQueuePanel({
                       checked={Boolean(cutSelection[order.id])}
                       onChange={() => toggleCutSelection(order)}
                     />
-                  ) : null}
+                  ) : (
+                    <span aria-hidden="true" className="size-5" />
+                  )}
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-base font-extrabold text-ink">Pedido #{order.id}</span>
@@ -288,7 +301,7 @@ export function OrderQueuePanel({
                     ) : null}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto">
                     {canDownloadDxf && firstItem ? (
                       <Button
                         variant="outline"

@@ -87,13 +87,16 @@ export function StoreHeader({ user = null }: StoreHeaderProps) {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold text-ink transition-[border-color,transform] duration-150 hover:border-ink active:scale-[0.97] cursor-pointer"
+              aria-label={`Sacola, ${count} ${count === 1 ? 'item' : 'itens'}`}
+              title="Sacola"
+              className="relative grid min-h-11 min-w-11 place-items-center rounded-full border border-border bg-surface text-ink transition-[border-color,transform] duration-150 hover:border-ink active:scale-[0.97] cursor-pointer"
             >
-              <ShoppingBag className="size-4 text-kraft" />
-              <span className="hidden xs:inline sm:inline">Sacola</span>
-              <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-extrabold text-white">
-                {count}
-              </span>
+              <ShoppingBag className="size-5 text-kraft" />
+              {count > 0 ? (
+                <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] leading-5 font-extrabold text-white">
+                  {count}
+                </span>
+              ) : null}
             </button>
           </div>
         </div>

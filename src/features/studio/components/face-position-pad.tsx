@@ -298,7 +298,8 @@ export function FacePositionPad({
     onMoveLayer(selectedLayer.id, pos.posXPercent, pos.posYPercent);
   };
 
-  const aspectRatio = Math.max(0.35, Math.min(3.5, dims.widthMm / Math.max(1, dims.heightMm)));
+  // Proporção real da face (sem clamp) para que a prévia nunca distorça em relação ao 3D.
+  const aspectRatio = Math.max(0.05, dims.widthMm / Math.max(1, dims.heightMm));
   const activeSelectedX =
     selectedLayer && dragPreview?.id === selectedLayer.id
       ? dragPreview.x
@@ -405,9 +406,11 @@ export function FacePositionPad({
             }}
             style={{
               aspectRatio: String(aspectRatio),
+              // Largura limitada pela altura máxima (14rem) sem quebrar o aspect-ratio.
+              width: `min(100%, ${(14 * aspectRatio).toFixed(3)}rem)`,
               backgroundColor: material.swatchHex,
             }}
-            className="relative max-h-56 w-full overflow-hidden rounded-lg select-none touch-none shadow-[0_6px_18px_rgba(24,24,27,0.14)] ring-1 ring-black/15"
+            className="relative overflow-hidden rounded-lg select-none touch-none shadow-[0_6px_18px_rgba(24,24,27,0.14)] ring-1 ring-black/15"
           >
             {/* Vinco / picote sutil para papelão micro-ondulado */}
             {material.code === 'papelao' ? (

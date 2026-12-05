@@ -12,6 +12,7 @@ const badgeVariants = cva(
         ok: 'bg-status-ok-bg text-status-ok-fg',
         warn: 'bg-status-warn-bg text-status-warn-fg',
         err: 'bg-status-err-bg text-status-err-fg',
+        info: 'border border-cad-crease/20 bg-cad-crease/10 text-cad-crease',
       },
     },
     defaultVariants: {
